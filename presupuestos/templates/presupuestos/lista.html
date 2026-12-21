@@ -1,0 +1,76 @@
+{% extends 'empresas/base.html' %}
+{% block titulo %}Escenarios{% endblock %}
+{% block contenido %}
+<a class="back" href="{% url 'empresas:lista' %}">← Volver a empresas</a>
+<section class="heading">
+    <div>
+        <h1>Escenarios de presupuesto</h1>
+        <p>Cada escenario es un presupuesto de una empresa, con su tipo de período y los períodos a proyectar.</p>
+    </div>
+    {% if perms.presupuestos.add_escenario %}
+        <a class="button primary" href="{% url 'presupuestos:crear' %}{% if empresa_filtro %}?empresa={{ empresa_filtro.pk }}{% endif %}">+ Crear escenario</a>
+    {% endif %}
+</section>
+
+<form method="get" class="field" style="max-width: 420px;">
+    <label for="filtro-empresa">Filtrar por empresa</label>
+    <select id="filtro-empresa" name="empresa" onchange="this.form.submit()">
+        <option value="">Todas las empresas</option>
+        {% for empresa in empresas %}
+            <option value="{{ empresa.pk }}" {% if empresa_filtro and empresa.pk == empresa_filtro.pk %}selected{% endif %}>{{ empresa.nombre }}</option>
+        {% endfor %}
+    </select>
+    <noscript><button class="button secondary" type="submit">Filtrar</button></noscript>
+</form>
+
+<section class="panel" aria-label="Listado de escenarios">
+    <div class="panel-header">
+        <h2>{% if empresa_filtro %}Escenarios de {{ empresa_filtro.nombre }}{% else %}Escenarios registrados{% endif %}</h2>
+        <span class="count">{{ escenarios|length }} escenario{{ escenarios|length|pluralize:"s" }}</span>
+    </div>
+    {% if escenarios %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Escenario</th>
+                        <th>Empresa</th>
+                        <th>Tipo de período</th>
+                        <th>Períodos a proyectar</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for escenario in escenarios %}
+                    <tr>
+                        <td><strong>{{ escenario.nombre }}</strong></td>
+                        <td>{{ escenario.empresa.nombre }}</td>
+                        <td><span class="currency">{{ escenario.get_tipo_periodo_display }}</span></td>
+                        <td>{{ escenario.horizonte }}</td>
+                        <td style="white-space: nowrap;">
+                            {% if perms.presupuestos.change_escenario %}
+                                <a class="edit" href="{% url 'presupuestos:editar' escenario.pk %}">Editar</a>
+                            {% endif %}
+                            {% if perms.presupuestos.add_escenario %}
+                                <form method="post" action="{% url 'presupuestos:duplicar' escenario.pk %}" style="display: inline; margin-left: 14px;">
+                                    {% csrf_token %}
+                                    <button class="edit" type="submit" style="background: none; border: 0; padding: 0; font: inherit; color: var(--teal-dark); cursor: pointer;">Duplicar</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <h3>No hay escenarios registrados</h3>
+            {% if perms.presupuestos.add_escenario %}
+                <p>Crea el primer escenario para empezar a presupuestar.</p>
+                <a class="button primary" href="{% url 'presupuestos:crear' %}{% if empresa_filtro %}?empresa={{ empresa_filtro.pk }}{% endif %}">Crear escenario</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
