@@ -1,0 +1,43 @@
+{% extends 'empresas/base.html' %}
+{% block contenido %}
+<section class="heading">
+    <div>
+        <h1>Empresas</h1>
+        <p>Administra las empresas para las que se elaborarán presupuestos de ventas.</p>
+    </div>
+    {% if perms.empresas.add_empresa %}
+        <a class="button primary" href="{% url 'empresas:crear' %}">+ Registrar empresa</a>
+    {% endif %}
+</section>
+<section class="panel" aria-label="Listado de empresas">
+    <div class="panel-header">
+        <h2>Empresas registradas</h2>
+        <span class="count">{{ empresas|length }} empresa{{ empresas|length|pluralize:"s" }}</span>
+    </div>
+    {% if empresas %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nombre</th><th>Unidad de medida</th><th>Moneda</th>{% if perms.empresas.change_empresa %}<th>Acciones</th>{% endif %}</tr></thead>
+                <tbody>
+                    {% for empresa in empresas %}
+                    <tr>
+                        <td><strong>{{ empresa.nombre }}</strong></td>
+                        <td>{{ empresa.unidad_medida }}</td>
+                        <td><span class="currency">{{ empresa.moneda }}</span></td>
+                        {% if perms.empresas.change_empresa %}
+                        <td><a class="edit" href="{% url 'empresas:editar' empresa.pk %}">Editar</a></td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <h3>No hay empresas registradas</h3>
+            {% if perms.empresas.add_empresa %}<p>Registra la primera empresa para comenzar.</p>
+            <a class="button primary" href="{% url 'empresas:crear' %}">Registrar empresa</a>{% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
