@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower, Trim
 
@@ -40,3 +41,35 @@ class Empresa(models.Model):
 
     def __str__(self):
         return self.nombre
+
+
+class UsuarioEmpresa(models.Model):
+    """Empresas que puede consultar cada usuario (relación N:M)."""
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="empresas_asignadas",
+        verbose_name="usuario",
+    )
+    empresa = models.ForeignKey(
+        Empresa,
+        on_delete=models.CASCADE,
+        related_name="usuarios_asignados",
+        verbose_name="empresa",
+    )
+
+    class Meta:
+        ordering = ["usuario__username", "empresa__nombre"]
+        verbose_name = "empresa asignada"
+        verbose_name_plural = "empresas asignadas"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["usuario", "empresa"],
+                name="usuario_empresa_unico",
+                violation_error_message="El usuario ya tiene asignada esa empresa.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.usuario} → {self.empresa}"
