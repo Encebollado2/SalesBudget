@@ -28,7 +28,7 @@
                     {% if perms.empresas.view_empresa %}<a class="nav-link{% if request.resolver_match.namespace == 'empresas' %} active{% endif %}" href="{% url 'empresas:lista' %}"{% if request.resolver_match.namespace == 'empresas' %} aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▥</span> Empresas</a>{% endif %}
                     {% if perms.presupuestos.view_escenario %}<a class="nav-link{% if request.resolver_match.namespace == 'presupuestos' %} active{% endif %}" href="{% url 'presupuestos:lista' %}"{% if request.resolver_match.namespace == 'presupuestos' %} aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▤</span> Escenarios</a>{% endif %}
                 </div>
-                {% if perms.presupuestos.view_escenario and perms.presupuestos.change_escenario %}
+                {% if perms.presupuestos.view_escenario %}
                 <div class="nav-group">
                     <p class="nav-label">Datos del presupuesto</p>
                     <a class="nav-link" data-entry-link="historicos" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#historicos"><span class="nav-icon" aria-hidden="true">◷</span> Ventas históricas</a>

@@ -3,7 +3,8 @@ from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 
-from empresas.models import Empresa
+from empresas.models import Empresa, UsuarioEmpresa
+from empresas.roles import asignar_rol
 from presupuestos.models import Escenario
 
 
@@ -11,15 +12,14 @@ class EntradasTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.editor = get_user_model().objects.create_user(username="editor")
-        cls.editor.user_permissions.set(Permission.objects.filter(
-            content_type__app_label="presupuestos",
-            codename__in=["view_escenario", "change_escenario"],
-        ))
+        asignar_rol(cls.editor, "analista")
         cls.lector = get_user_model().objects.create_user(username="lector")
-        cls.lector.user_permissions.add(Permission.objects.get(
-            content_type__app_label="presupuestos", codename="view_escenario",
-        ))
+        asignar_rol(cls.lector, "gerente")
         empresa = Empresa.objects.create(nombre="Calzados", unidad_medida="Pares")
+        for usuario in (cls.editor, cls.lector):
+            UsuarioEmpresa.objects.create(usuario=usuario, empresa=empresa)
+        externa = Empresa.objects.create(nombre="Privada", unidad_medida="Cajas")
+        cls.externo = Escenario.objects.create(empresa=externa, nombre="Secreto")
         cls.primero = Escenario.objects.create(empresa=empresa, nombre="A", tipo_periodo="mensual")
         cls.segundo = Escenario.objects.create(empresa=empresa, nombre="B", tipo_periodo="trimestral")
         cls.url = reverse("preparar_entradas")
@@ -28,10 +28,30 @@ class EntradasTests(TestCase):
         response = self.client.get(self.url)
         self.assertRedirects(response, f"{reverse('empresas:ingresar')}?next={self.url}")
 
-    def test_requiere_permiso_de_edicion(self):
+    def test_gerente_solo_lectura(self):
         self.client.force_login(self.lector)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'data-editable="false"')
+        self.assertFalse(response.context["puede_editar"])
+        self.assertContains(self.client.get(reverse("presupuestos:lista")), "Consultar presupuesto")
+
+    def test_sin_rol_no_puede_entrar(self):
+        otro = get_user_model().objects.create_user(username="sin_rol")
+        otro.user_permissions.add(Permission.objects.get(
+            content_type__app_label="presupuestos", codename="view_escenario"))
+        self.client.force_login(otro)
         self.assertEqual(self.client.get(self.url).status_code, 403)
-        self.assertNotContains(self.client.get(reverse("inicio")), self.url)
+
+    def test_empresa_ajena_no_visible(self):
+        self.client.force_login(self.editor)
+        self.assertNotContains(self.client.get(self.url), "Secreto")
+        self.assertEqual(self.client.get(self.url, {"escenario": self.externo.pk}).status_code, 404)
+
+    def test_administrador_ve_todas(self):
+        usuario = get_user_model().objects.create_user(username="admin")
+        asignar_rol(usuario, "administrador")
+        self.client.force_login(usuario)
+        self.assertContains(self.client.get(self.url), "Secreto")
 
     def test_contexto_real_y_plantilla(self):
         self.client.force_login(self.editor)
@@ -41,9 +61,10 @@ class EntradasTests(TestCase):
         self.assertEqual(response.context["seleccionado"], self.primero)
         self.assertContains(response, "Calzados")
         self.assertContains(response, "Pares")
-        self.assertContains(response, "Borrador temporal")
+        self.assertContains(response, 'data-editable="true"')
         self.assertContains(response, 'data-periodo="trimestral"')
-        self.assertContains(response, "Todavía no se guardan datos")
+        self.assertContains(response, "Guardar históricos")
+        self.assertContains(response, reverse("api:historicos", args=[self.primero.pk]))
 
     def test_seleccion_desde_escenario(self):
         self.client.force_login(self.editor)

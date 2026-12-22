@@ -1,3 +1,5 @@
+> Documento histórico de la fase temporal. La implementación vigente está en [frontend-integracion-sprint2.md](frontend-integracion-sprint2.md).
+
 # Frontend: preparación de entradas del presupuesto
 
 > Actualización: el flujo incluye participación automática y vista previa de

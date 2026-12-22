@@ -1,3 +1,5 @@
+> Documento histórico de la fase temporal. La implementación vigente está en [frontend-integracion-sprint2.md](frontend-integracion-sprint2.md).
+
 # Frontend Sprint 2: proyecciones y resultados (vista previa)
 
 Sobre la rama feature/frontend, commit 743c285. Mantiene los borradores

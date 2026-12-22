@@ -2,11 +2,14 @@
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.shortcuts import render
+from django.views.decorators.cache import never_cache
 
-from empresas.models import Empresa
+from empresas.roles import empresas_permitidas
+from .entradas import escenarios_visibles
 from presupuestos.models import Escenario
 
 
+@never_cache
 @login_required(login_url="empresas:ingresar")
 def inicio(request):
     """Panel de inicio construido con los módulos que ya están implementados."""
@@ -16,11 +19,13 @@ def inicio(request):
         "ver_empresas": ver_empresas,
         "ver_escenarios": ver_escenarios,
     }
+    empresas = empresas_permitidas(request.user)
+    escenarios = escenarios_visibles(request.user)
     if ver_empresas:
-        contexto["total_empresas"] = Empresa.objects.count()
+        contexto["total_empresas"] = empresas.count()
     if ver_escenarios:
         conteos = dict(
-            Escenario.objects.order_by()
+            escenarios.order_by()
             .values_list("tipo_periodo")
             .annotate(total=Count("pk"))
         )
@@ -36,11 +41,11 @@ def inicio(request):
                 }
                 for tipo, etiqueta in Escenario.TipoPeriodo.choices
             ],
-            "recientes": Escenario.objects.select_related("empresa")
+            "recientes": escenarios
             .order_by("-actualizado", "-pk")[:5],
         })
         if ver_empresas:
             contexto["empresas_con_escenarios"] = (
-                Escenario.objects.order_by().values("empresa_id").distinct().count()
+                escenarios.order_by().values("empresa_id").distinct().count()
             )
     return render(request, "empresas/dashboard.html", contexto)

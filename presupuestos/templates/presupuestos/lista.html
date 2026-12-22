@@ -37,7 +37,7 @@
                         <th>Empresa</th>
                         <th>Tipo de período</th>
                         <th>Períodos a proyectar</th>
-                        {% if perms.presupuestos.change_escenario or perms.presupuestos.add_escenario %}<th>Acciones</th>{% endif %}
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -47,18 +47,18 @@
                         <td>{{ escenario.empresa.nombre }}</td>
                         <td><span class="currency">{{ escenario.get_tipo_periodo_display }}</span></td>
                         <td>{{ escenario.horizonte }}</td>
-                        {% if perms.presupuestos.change_escenario or perms.presupuestos.add_escenario %}<td><div class="row-actions">
+                        <td><div class="row-actions">
                             {% if perms.presupuestos.change_escenario %}
                                 <a class="edit" href="{% url 'presupuestos:editar' escenario.pk %}">Editar</a>
-                                <a class="edit" href="{% url 'preparar_entradas' %}?escenario={{ escenario.pk }}#historicos">Preparar datos</a>
                             {% endif %}
+                            <a class="edit" href="{% url 'preparar_entradas' %}?escenario={{ escenario.pk }}{% if perms.presupuestos.change_escenario %}#historicos{% else %}#resultados{% endif %}">{% if perms.presupuestos.change_escenario %}Datos y cálculos{% else %}Consultar presupuesto{% endif %}</a>
                             {% if perms.presupuestos.add_escenario %}
                                 <form method="post" action="{% url 'presupuestos:duplicar' escenario.pk %}">
                                     {% csrf_token %}
                                     <button class="edit link-button" type="submit">Duplicar</button>
                                 </form>
                             {% endif %}
-                        </div></td>{% endif %}
+                        </div></td>
                     </tr>
                     {% endfor %}
                 </tbody>
