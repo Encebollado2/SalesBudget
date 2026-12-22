@@ -2,30 +2,41 @@
 
 ## Información general
 
-Sprint: 2
-Responsable API REST: Brayan Guncay
-Responsable backend: Marianela
-Responsable frontend: Axel Morales
-Estado: Propuesta para revisión e integración
+- Sprint: 2
+- Responsable API REST: Brayan Guncay
+- Responsable backend: Marianela
+- Responsable frontend: Axel Morales
+- Estado: Implementado y verificado localmente. Pendiente de integración en develop.
+- Operaciones REST implementadas: 17
+- Pruebas automatizadas de la API: 62 exitosas.
+- Pruebas automatizadas del proyecto: 234 exitosas.
 
 URL base: http://127.0.0.1:8000/api/
 
 ## 1. Autenticación
 
-Los endpoints privados requieren el encabezado:
+| Método | Endpoint |
+|---|---|
+| POST | /api/auth/login/ |
+| GET | /api/auth/me/ |
+| POST | /api/auth/logout/ |
+
+Los endpoints privados requieren los encabezados:
 
 Authorization: Token TOKEN_DE_EJEMPLO
-
 Content-Type: application/json
 
-La documentación de autenticación se encuentra en
+La documentación detallada se encuentra en
 api-autenticacion.md.
 
-## 2. Consultar empresas
+## 2. Consulta de empresas
 
-GET /api/empresas/
+| Método | Endpoint |
+|---|---|
+| GET | /api/empresas/ |
+| GET | /api/empresas/{id}/ |
 
-Respuesta HTTP 200:
+Ejemplo de respuesta HTTP 200:
 
 ```json
 {
@@ -41,19 +52,34 @@ Respuesta HTTP 200:
 }
 ```
 
-GET /api/empresas/{id}/ devuelve los datos
-de una empresa autorizada.
+La consulta individual devuelve un objeto en datos.
 
-Solo se muestran las empresas asignadas al usuario.
+Los administradores y superusuarios pueden consultar
+todas las empresas.
 
-## 3. Gestionar escenarios
+Los analistas y gerentes únicamente pueden consultar
+las empresas que tienen asignadas.
 
-GET /api/empresas/{id}/escenarios/
-POST /api/empresas/{id}/escenarios/
-GET /api/escenarios/{id}/
-PATCH /api/escenarios/{id}/
+## 3. Gestión de escenarios
 
-Ejemplo de representación:
+| Método | Endpoint |
+|---|---|
+| GET | /api/empresas/{id}/escenarios/ |
+| POST | /api/empresas/{id}/escenarios/ |
+| GET | /api/escenarios/{id}/ |
+| PATCH | /api/escenarios/{id}/ |
+
+Ejemplo de creación:
+
+```json
+{
+    "nombre": "Presupuesto de ventas 2027",
+    "tipo_periodo": "mensual",
+    "horizonte": 3
+}
+```
+
+Representación del escenario en datos:
 
 ```json
 {
@@ -66,22 +92,31 @@ Ejemplo de representación:
 }
 ```
 
-Para crear un escenario se envían nombre,
-tipo_periodo y horizonte.
-
-Tipos de período:
+Tipos de período admitidos:
 
 - semanal
 - mensual
 - trimestral
 - anual
 
-Horizonte permitido: 1 a 12 períodos.
+Horizonte: de 1 a 12 períodos.
+Valor predeterminado: 3 períodos.
+
+PATCH permite actualizar parcialmente el nombre,
+tipo de período y horizonte.
+
+Se admite revision_entradas como control de
+concurrencia opcional en PATCH.
+
+No se permite trasladar un escenario a otra empresa
+mediante PATCH.
 
 ## 4. Ventas históricas
 
-GET /api/escenarios/{id}/historicos/
-PUT /api/escenarios/{id}/historicos/
+| Método | Endpoint |
+|---|---|
+| GET | /api/escenarios/{id}/historicos/ |
+| PUT | /api/escenarios/{id}/historicos/ |
 
 Ejemplo de solicitud PUT:
 
@@ -116,21 +151,33 @@ Ejemplo de solicitud PUT:
 Validaciones:
 
 - Unidades enteras no negativas.
-- Fechas válidas según el tipo de período.
+- Fechas alineadas con el tipo de período.
 - Sin períodos duplicados.
-- Mínimo cinco períodos consecutivos para calcular.
-- PUT reemplaza el conjunto de registros.
-- Guardado completo mediante una transacción.
+- Al menos 5 períodos consecutivos para calcular.
+- Se permite guardar menos de 5 períodos.
+- PUT reemplaza todos los registros anteriores.
+- La operación se ejecuta en una transacción.
+- revision_entradas es obligatoria.
 
-La respuesta incluye los datos guardados
-y la nueva revision_entradas.
+GET devuelve revision_entradas e historicos
+dentro de datos.
+
+PUT devuelve HTTP 200, el código
+HISTORICOS_ACTUALIZADOS y los datos guardados
+con la nueva revisión.
 
 ## 5. Líneas de productos
 
-GET /api/escenarios/{id}/lineas/
-PUT /api/escenarios/{id}/lineas/
+| Método | Endpoint |
+|---|---|
+| GET | /api/escenarios/{id}/lineas/ |
+| PUT | /api/escenarios/{id}/lineas/ |
 
-Ejemplo de solicitud PUT:
+Existen dos modos de registro.
+
+### 5.1. Modo manual
+
+Se proporcionan directamente las participaciones.
 
 ```json
 {
@@ -152,22 +199,67 @@ Ejemplo de solicitud PUT:
 }
 ```
 
-Validaciones:
+### 5.2. Modo automático
 
-- Nombre obligatorio.
+Se proporcionan las unidades vendidas históricamente
+por cada línea, sin enviar participacion.
+
+```json
+{
+    "revision_entradas": 3,
+    "lineas": [
+        {
+            "nombre": "Damas",
+            "orden": 1,
+            "unidades_vendidas": 600,
+            "precio": "25.50"
+        },
+        {
+            "nombre": "Caballeros",
+            "orden": 2,
+            "unidades_vendidas": 400,
+            "precio": "20.00"
+        }
+    ]
+}
+```
+
+El backend obtiene automáticamente:
+
+- Damas: 60.00 %
+- Caballeros: 40.00 %
+
+Las participaciones se redondean a dos decimales.
+
+El ajuste del remanente se aplica a la línea con
+mayor cantidad de unidades vendidas, utilizando
+la última entre las empatadas.
+
+### 5.3. Validaciones
+
+- Nombre obligatorio y único dentro del escenario.
+- Orden único dentro del escenario.
 - Participación entre 0 y 100.
 - Precio superior a cero.
-- Orden único dentro del escenario.
-- La suma de participaciones debe ser
-  exactamente 100.00 % antes de calcular.
-- Los valores monetarios y porcentajes se
-  intercambian como cadenas decimales.
+- No se pueden mezclar los modos de registro.
+- En modo automático, el total de unidades
+  vendidas debe ser superior a cero.
+- Las participaciones deben sumar exactamente
+  100.00 % antes de generar el cálculo.
+- Precios y porcentajes se intercambian como
+  cadenas decimales.
+- revision_entradas es obligatoria para PUT.
+- PUT reemplaza el conjunto completo de líneas.
 
-Se debe acordar con backend el mecanismo
-para calcular participaciones a partir de
-unidades vendidas, cuando corresponda.
+La respuesta contiene revision_entradas, modo
+y lineas dentro de datos.
 
-## 6. Generar cálculo
+El campo modo utiliza los valores manual o automatico
+cuando existen líneas registradas.
+
+PUT devuelve HTTP 200 y el código LINEAS_ACTUALIZADAS.
+
+## 6. Generación de cálculos
 
 POST /api/escenarios/{id}/calculos/
 
@@ -179,67 +271,79 @@ Solicitud:
 }
 ```
 
-El servidor obtiene los históricos, las líneas,
-el tipo de período y el horizonte guardados.
+El servidor obtiene los históricos, líneas de
+producto, tipo de período y horizonte guardados.
 
-Reutiliza el motor matemático de mínimos cuadrados,
-distribuye las unidades entre las líneas,
-calcula ventas brutas y almacena los resultados.
+El backend ejecuta el método de mínimos cuadrados,
+distribuye las unidades entre las líneas de producto,
+calcula las ventas brutas y conserva los resultados.
 
-Respuesta propuesta HTTP 201:
+Respuesta HTTP 201:
 
-```json
-{
-    "exito": true,
-    "codigo": "CALCULO_EXITOSO",
-    "datos": {
-        "id": 1,
-        "escenario_id": 1,
-        "revision_entradas": 4,
-        "metodo": "minimos_cuadrados",
-        "version_motor": "1.0",
-        "vigente": true
-    }
-}
-```
+- exito: true
+- codigo: CALCULO_EXITOSO
+- mensaje: Presupuesto calculado correctamente.
+- datos: detalle completo del cálculo generado.
 
-## 7. Consultar cálculos
+Cada ejecución exitosa crea un nuevo cálculo.
 
-GET /api/escenarios/{id}/calculos/
-GET /api/calculos/{id}/
+La generación de un cálculo no incrementa
+revision_entradas ni sobrescribe cálculos anteriores.
 
-El detalle incluye:
+## 7. Consulta de cálculos
 
-- Identificador del cálculo.
-- Fecha de creación.
-- Escenario asociado.
-- Revisión de las entradas.
-- Estado de vigencia.
-- Datos históricos utilizados.
-- Sumatorias del motor matemático.
-- Coeficientes a, b y r2.
-- Tabla histórica de mínimos cuadrados.
-- Períodos proyectados.
-- Copia de las líneas, precios y porcentajes.
-- Distribución de unidades y ventas brutas.
+| Método | Endpoint |
+|---|---|
+| GET | /api/escenarios/{id}/calculos/ |
+| GET | /api/calculos/{id}/ |
 
-Cada cálculo conserva sus datos originales.
+La consulta del historial devuelve una lista
+de cálculos dentro de datos.
 
-Si se modifican las entradas del escenario,
-los cálculos anteriores quedan desactualizados,
-pero no se sobrescriben.
+El detalle contiene, entre otros, los campos:
+
+- id
+- escenario_id
+- fecha
+- revision_entradas
+- metodo
+- version_motor
+- vigente
+- total_proyectado
+- tipo_periodo
+- horizonte
+- historicos
+- sumatorias
+- a
+- b
+- r2
+- tabla_historica
+- lineas
+- periodos
+
+Los períodos incluyen sus resultados proyectados
+y la distribución de unidades y ventas brutas.
+
+Los cálculos conservan los valores originales
+utilizados al momento de su generación.
+
+Si cambian las entradas del escenario, los cálculos
+anteriores quedan desactualizados, con vigente=false.
+
+Los cálculos desactualizados pueden seguir consultándose.
 
 ## 8. Resumen del presupuesto
 
 GET /api/calculos/{id}/resumen/
 
-Respuesta HTTP 200:
+Ejemplo de datos de respuesta HTTP 200:
 
 ```json
 {
     "exito": true,
     "datos": {
         "calculo_id": 1,
+        "vigente": true,
         "moneda": "USD",
         "unidad_medida": "Pares",
         "total_unidades": 3960,
@@ -279,7 +383,7 @@ Respuesta HTTP 200:
 
 ## 9. Manejo de errores
 
-Ejemplo de validación de negocio:
+Ejemplo de validación:
 
 ```json
 {
@@ -287,8 +391,8 @@ Ejemplo de validación de negocio:
     "codigo": "DATOS_INVALIDOS",
     "mensaje": "Revise los datos enviados.",
     "errores": {
-        "historicos": [
-            "Se requieren al menos cinco períodos."
+        "revision_entradas": [
+            "Debe proporcionar una revisión entera no negativa."
         ]
     }
 }
@@ -297,41 +401,81 @@ Ejemplo de validación de negocio:
 Códigos HTTP:
 
 - 200: consulta o actualización exitosa.
-- 201: recurso creado.
+- 201: recurso creado correctamente.
 - 400: datos inválidos.
 - 401: autenticación requerida o token inválido.
 - 403: operación no permitida por el rol.
 - 404: recurso inexistente o fuera de las empresas autorizadas.
 - 409: revisión de entradas desactualizada.
-- 429: límite de solicitudes superado.
 
-Los errores de autenticación pueden utilizar
-el formato detail de Django REST Framework.
+Las respuestas HTTP 409 incluyen:
 
-## 10. Permisos propuestos
+- exito: false
+- codigo: REVISION_DESACTUALIZADA
+- mensaje
+- revision_enviada
+- revision_actual
 
-Administrador:
-- Administración y gestión de recursos autorizados.
+El frontend debe volver a consultar los datos vigentes
+antes de intentar guardar nuevamente.
 
-Analista:
-- Consulta, edición de entradas y generación
-  de presupuestos de sus empresas asignadas.
+Los errores de autenticación y autorización pueden
+utilizar el campo detail de Django REST Framework.
 
-Gerente:
-- Consulta de presupuestos y resultados
-  de sus empresas asignadas.
+## 10. Matriz de permisos implementada
 
-La matriz definitiva de permisos debe aprobarse
-antes de implementar los endpoints.
+| Operación | Administrador | Analista | Gerente |
+|---|---|---|---|
+| Consultar empresas | Sí | Asignadas | Asignadas |
+| Consultar escenarios | Sí | Asignados | Asignados |
+| Crear escenarios | Sí | Asignados | No |
+| Editar escenarios | Sí | Asignados | No |
+| Consultar históricos y líneas | Sí | Asignados | Asignados |
+| Modificar históricos y líneas | Sí | Asignados | No |
+| Generar cálculos | Sí | Asignados | No |
+| Consultar cálculos | Sí | Asignados | Asignados |
 
-## 11. Integración
+La administración de usuarios, roles, asignaciones
+y creación de empresas no forma parte de estos
+endpoints REST del Sprint 2.
 
-Backend: Marianela.
-Frontend web y móvil: Axel Morales.
-API REST e integración: Brayan Guncay.
+## 11. Flujo de integración para frontend
 
-Los contratos son independientes de los nombres
-internos de las tablas PostgreSQL.
+1. Iniciar sesión.
+2. Consultar empresas autorizadas.
+3. Seleccionar una empresa.
+4. Crear o seleccionar un escenario.
+5. Consultar y registrar históricos.
+6. Consultar y registrar líneas de productos.
+7. Obtener la revisión vigente.
+8. Generar el cálculo.
+9. Consultar los resultados y el resumen.
+10. Consultar cálculos anteriores cuando sea necesario.
 
-Los cambios en los contratos deben comunicarse
-a todo el equipo antes de su implementación.
+Después de cada actualización de entradas,
+el frontend debe conservar la nueva revision_entradas.
+
+El frontend no debe volver a implementar el motor
+matemático ni recalcular las ventas brutas.
+
+La fuente oficial de los resultados es el backend.
+
+## 12. Evidencias de verificación
+
+Pruebas automatizadas:
+
+- Autenticación: 10 pruebas.
+- Consulta de empresas y escenarios: 14 pruebas.
+- Creación y actualización de escenarios: 10 pruebas.
+- Históricos y líneas de producto: 14 pruebas.
+- Cálculos e integración: 14 pruebas.
+
+Total API REST: 62 pruebas exitosas.
+Total SalesBudget: 234 pruebas exitosas.
+
+No se detectaron cambios pendientes de generar
+en las migraciones de Django.
+
+Se verificó la persistencia de resultados,
+el aislamiento entre empresas, los permisos por rol
+y la conservación de cálculos anteriores.
