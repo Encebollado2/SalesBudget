@@ -1,7 +1,15 @@
 from django.contrib import admin
 
 from .forms import EscenarioForm
-from .models import Escenario, LineaProducto, VentaHistorica
+from .models import (
+    Calculo,
+    Distribucion,
+    Escenario,
+    LineaCalculo,
+    LineaProducto,
+    PeriodoProyectado,
+    VentaHistorica,
+)
 
 
 class VentaHistoricaInline(admin.TabularInline):
@@ -36,3 +44,43 @@ class VentaHistoricaAdmin(admin.ModelAdmin):
 class LineaProductoAdmin(admin.ModelAdmin):
     list_display = ("escenario", "orden", "nombre", "participacion", "unidades_vendidas", "precio")
     list_filter = ("escenario__empresa",)
+
+
+# --- Resultados: solo lectura (los cálculos son copias fijas) ---------------
+
+
+class SoloLectura:
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+class PeriodoProyectadoInline(SoloLectura, admin.TabularInline):
+    model = PeriodoProyectado
+    extra = 0
+    fields = ("x", "periodo_inicio", "valor_proyectado", "unidades")
+
+
+class LineaCalculoInline(SoloLectura, admin.TabularInline):
+    model = LineaCalculo
+    extra = 0
+    fields = ("orden", "nombre", "participacion", "precio")
+
+
+@admin.register(Calculo)
+class CalculoAdmin(SoloLectura, admin.ModelAdmin):
+    list_display = ("pk", "escenario", "fecha", "revision_entradas", "total_proyectado", "es_vigente")
+    list_filter = ("escenario__empresa",)
+    inlines = [PeriodoProyectadoInline, LineaCalculoInline]
+
+    @admin.display(boolean=True, description="vigente")
+    def es_vigente(self, obj):
+        return obj.vigente
+
+
+@admin.register(Distribucion)
+class DistribucionAdmin(SoloLectura, admin.ModelAdmin):
+    list_display = ("periodo_proyectado", "linea_calculo", "unidades", "ventas_brutas")
+    list_filter = ("periodo_proyectado__calculo__escenario__empresa",)

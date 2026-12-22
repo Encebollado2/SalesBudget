@@ -291,3 +291,142 @@ class LineaProducto(EntradaDeEscenario):
 
     def __str__(self):
         return f"{self.escenario} · {self.orden}. {self.nombre}"
+
+
+# ---------------------------------------------------------------------------
+# Resultados del cálculo (Sprint 2, parte 2)
+# Cada cálculo es una copia fija: no se modifica si luego cambian las entradas.
+# ---------------------------------------------------------------------------
+
+
+class Calculo(models.Model):
+    """Resultado guardado de aplicar mínimos cuadrados a un escenario (HU-05)."""
+
+    escenario = models.ForeignKey(
+        Escenario,
+        on_delete=models.CASCADE,
+        related_name="calculos",
+        verbose_name="escenario",
+    )
+    fecha = models.DateTimeField("fecha del cálculo", auto_now_add=True)
+    # Revisión de las entradas usada. Si el escenario ya tiene otra, el
+    # cálculo queda desactualizado (ver la propiedad vigente).
+    revision_entradas = models.PositiveIntegerField("revisión de las entradas")
+    metodo = models.CharField("método", max_length=30)
+    version_motor = models.CharField("versión del motor", max_length=20)
+    tipo_periodo = models.CharField(
+        "tipo de período", max_length=10, choices=Escenario.TipoPeriodo.choices
+    )
+    horizonte = models.PositiveSmallIntegerField("períodos proyectados")
+    n = models.PositiveIntegerField("n (períodos históricos)")
+    suma_x = models.PositiveBigIntegerField("ΣX")
+    suma_y = models.DecimalField("ΣY", max_digits=40, decimal_places=0)
+    suma_x2 = models.DecimalField("ΣX²", max_digits=40, decimal_places=0)
+    suma_y2 = models.DecimalField("ΣY²", max_digits=40, decimal_places=0)
+    suma_xy = models.DecimalField("ΣXY", max_digits=40, decimal_places=0)
+    a = models.DecimalField("a (intercepto)", max_digits=34, decimal_places=10)
+    b = models.DecimalField("b (pendiente)", max_digits=34, decimal_places=10)
+    r2 = models.DecimalField("R²", max_digits=11, decimal_places=10, null=True, blank=True)
+    total_proyectado = models.PositiveBigIntegerField("total de unidades proyectadas")
+    tabla_historica = models.JSONField("tabla de mínimos cuadrados")
+    entradas = models.JSONField("copia de los históricos y la configuración")
+
+    class Meta:
+        ordering = ["-fecha", "-pk"]
+        verbose_name = "cálculo"
+        verbose_name_plural = "cálculos"
+
+    @property
+    def vigente(self):
+        """True si las entradas del escenario no cambiaron desde este cálculo."""
+        return self.revision_entradas == self.escenario.revision_entradas
+
+    def __str__(self):
+        return f"Cálculo {self.pk} · {self.escenario} (revisión {self.revision_entradas})"
+
+
+class PeriodoProyectado(models.Model):
+    """Un período futuro proyectado con Y = a + bX."""
+
+    calculo = models.ForeignKey(
+        Calculo,
+        on_delete=models.CASCADE,
+        related_name="periodos",
+        verbose_name="cálculo",
+    )
+    x = models.PositiveIntegerField("X")
+    periodo_inicio = models.DateField("inicio del período")
+    valor_proyectado = models.DecimalField(
+        "valor proyectado (sin redondear)", max_digits=34, decimal_places=10
+    )
+    unidades = models.PositiveBigIntegerField("unidades proyectadas")
+
+    class Meta:
+        ordering = ["calculo", "x"]
+        verbose_name = "período proyectado"
+        verbose_name_plural = "períodos proyectados"
+        constraints = [
+            models.UniqueConstraint(fields=["calculo", "x"], name="periodo_x_unico_por_calculo"),
+        ]
+
+    def __str__(self):
+        return f"{self.periodo_inicio:%Y-%m-%d} (X={self.x}): {self.unidades}"
+
+
+class LineaCalculo(models.Model):
+    """Copia de una línea de producto tal como estaba al calcular."""
+
+    calculo = models.ForeignKey(
+        Calculo,
+        on_delete=models.CASCADE,
+        related_name="lineas",
+        verbose_name="cálculo",
+    )
+    nombre = models.CharField("nombre", max_length=100)
+    orden = models.PositiveIntegerField("orden")
+    participacion = models.DecimalField("participación (%)", max_digits=5, decimal_places=2)
+    precio = models.DecimalField("precio de lista", max_digits=12, decimal_places=2)
+
+    class Meta:
+        ordering = ["calculo", "orden"]
+        verbose_name = "línea del cálculo"
+        verbose_name_plural = "líneas del cálculo"
+        constraints = [
+            models.UniqueConstraint(fields=["calculo", "orden"], name="linea_calculo_orden_unico"),
+        ]
+
+    def __str__(self):
+        return f"{self.orden}. {self.nombre}"
+
+
+class Distribucion(models.Model):
+    """Unidades y ventas brutas de una línea en un período proyectado."""
+
+    periodo_proyectado = models.ForeignKey(
+        PeriodoProyectado,
+        on_delete=models.CASCADE,
+        related_name="distribuciones",
+        verbose_name="período proyectado",
+    )
+    linea_calculo = models.ForeignKey(
+        LineaCalculo,
+        on_delete=models.CASCADE,
+        related_name="distribuciones",
+        verbose_name="línea del cálculo",
+    )
+    unidades = models.PositiveBigIntegerField("unidades")
+    ventas_brutas = models.DecimalField("ventas brutas", max_digits=14, decimal_places=2)
+
+    class Meta:
+        ordering = ["periodo_proyectado", "linea_calculo"]
+        verbose_name = "distribución"
+        verbose_name_plural = "distribuciones"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["periodo_proyectado", "linea_calculo"],
+                name="distribucion_unica_por_periodo_y_linea",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.periodo_proyectado} · {self.linea_calculo}: {self.unidades}"

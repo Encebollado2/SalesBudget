@@ -10,8 +10,8 @@ ROL_ANALISTA = "analista"
 ROL_GERENTE = "gerente"
 ROLES = (ROL_ADMINISTRADOR, ROL_ANALISTA, ROL_GERENTE)
 
-# Modelos de presupuestos que se agregarán en la siguiente parte del Sprint 2.
-# Si todavía no existen, simplemente no se asignan sus permisos.
+# Modelos con los resultados del cálculo (Sprint 2, parte 2).
+# El analista puede generar cálculos; nadie los edita: son copias fijas.
 _RESULTADOS = ("calculo", "periodoproyectado", "lineacalculo", "distribucion")
 
 PERMISOS_POR_ROL = {
