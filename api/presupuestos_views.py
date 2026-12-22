@@ -2,6 +2,11 @@ from django.db import IntegrityError, transaction
 from django.db.models.functions import Lower, Trim
 from django.shortcuts import get_object_or_404
 
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+
+from .esquemas import EscenarioCreacionSchema
+
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.views import APIView
@@ -168,6 +173,12 @@ def guardar_escenario(empresa, datos, escenario=None):
 
 class EmpresaListaView(BasePresupuestoView):
 
+    @extend_schema(
+        operation_id="empresas_listar",
+        summary="Listar empresas autorizadas",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+
     def get(self, request):
 
         empresas = empresas_permitidas(
@@ -185,6 +196,12 @@ class EmpresaListaView(BasePresupuestoView):
 
 class EmpresaDetalleView(BasePresupuestoView):
 
+    @extend_schema(
+        operation_id="empresas_detalle",
+        summary="Consultar una empresa",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+
     def get(self, request, empresa_id):
 
         empresa = obtener_empresa(
@@ -199,6 +216,11 @@ class EmpresaDetalleView(BasePresupuestoView):
 
 
 class EscenariosEmpresaView(BasePresupuestoView):
+
+    @extend_schema(
+        summary="Listar escenarios de una empresa",
+        responses={200: OpenApiTypes.OBJECT},
+    )
 
     def get(self, request, empresa_id):
 
@@ -221,6 +243,19 @@ class EscenariosEmpresaView(BasePresupuestoView):
             ).data,
         })
 
+
+
+    @extend_schema(
+        summary="Crear un escenario",
+        description="Registra un escenario dentro de una empresa autorizada.",
+        request=EscenarioCreacionSchema,
+        responses={
+            201: OpenApiTypes.OBJECT,
+            400: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+        },
+    )
     def post(self, request, empresa_id):
 
         empresa = obtener_empresa(
@@ -243,6 +278,11 @@ class EscenariosEmpresaView(BasePresupuestoView):
 
 class EscenarioDetalleView(BasePresupuestoView):
 
+    @extend_schema(
+        summary="Consultar detalle de un escenario",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+
     def get(self, request, escenario_id):
 
         escenario = obtener_escenario(
@@ -254,6 +294,19 @@ class EscenarioDetalleView(BasePresupuestoView):
             "exito": True,
             "datos": EscenarioSerializer(escenario).data,
         })
+
+    @extend_schema(
+        summary="Actualizar escenario de presupuesto",
+        request=EscenarioEntradaSerializer,
+        responses={
+            200: OpenApiTypes.OBJECT,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+            409: OpenApiTypes.OBJECT,
+        },
+    )
 
     def patch(self, request, escenario_id):
 
