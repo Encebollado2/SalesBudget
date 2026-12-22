@@ -8,6 +8,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.authtoken.models import Token
 
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+
 from .serializers import LoginSerializer
 from .authentication import (
     TokenConExpiracionAuthentication,
@@ -30,6 +33,16 @@ def datos_usuario(usuario):
     }
 
 
+@extend_schema(
+    summary="Iniciar sesión",
+    request=LoginSerializer,
+    responses={
+        200: OpenApiTypes.OBJECT,
+        400: OpenApiTypes.OBJECT,
+        401: OpenApiTypes.OBJECT,
+        429: OpenApiTypes.OBJECT,
+    },
+)
 class LoginView(APIView):
 
     authentication_classes = []
@@ -97,6 +110,13 @@ class LoginView(APIView):
         )
 
 
+@extend_schema(
+    summary="Consultar perfil del usuario",
+    responses={
+        200: OpenApiTypes.OBJECT,
+        401: OpenApiTypes.OBJECT,
+    },
+)
 class PerfilView(APIView):
 
     authentication_classes = [
@@ -113,6 +133,14 @@ class PerfilView(APIView):
         })
 
 
+@extend_schema(
+    summary="Cerrar sesión",
+    request=None,
+    responses={
+        200: OpenApiTypes.OBJECT,
+        401: OpenApiTypes.OBJECT,
+    },
+)
 class LogoutView(APIView):
 
     authentication_classes = [

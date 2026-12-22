@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
 
 
     # Librerias externas
@@ -136,3 +138,33 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "SalesBudget API REST",
+    "DESCRIPTION": "Servicios REST para la gestión de presupuestos de ventas.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_PERMISSIONS": [
+        "rest_framework.permissions.IsAdminUser",
+    ],
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+        "ENUM_NAME_OVERRIDES": {
+        "TipoPeriodoEscenarioEnum": [
+            ("semanal", "Semanal"),
+            ("mensual", "Mensual"),
+            ("trimestral", "Trimestral"),
+            ("anual", "Anual"),
+        ],
+        "TipoPeriodoMotorEnum": [
+            ("semanal", "semanal"),
+            ("mensual", "mensual"),
+            ("trimestral", "trimestral"),
+            ("anual", "anual"),
+        ],
+    },
+}
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}

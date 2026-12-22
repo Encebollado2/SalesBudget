@@ -24,6 +24,13 @@ from .presupuestos_views import (
     error_datos,
 )
 
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+
+from .esquemas import (
+    HistoricosEntradaSchema,
+    LineasEntradaSchema,
+)
 
 def validar_payload(datos, campo):
 
@@ -89,6 +96,10 @@ def obtener_escenario_bloqueado(usuario, escenario_id):
 
 
 class HistoricosView(BasePresupuestoView):
+    @extend_schema(
+        summary="Consultar ventas históricas",
+        responses={200: OpenApiTypes.OBJECT},
+    )
 
     def get(self, request, escenario_id):
 
@@ -113,6 +124,18 @@ class HistoricosView(BasePresupuestoView):
             "datos": datos,
         })
 
+    @extend_schema(
+        summary="Guardar ventas históricas",
+        description="Reemplaza los registros históricos del escenario.",
+        request=HistoricosEntradaSchema,
+        responses={
+            200: OpenApiTypes.OBJECT,
+            400: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+            409: OpenApiTypes.OBJECT,
+        },
+    )
     def put(self, request, escenario_id):
 
         escenario = obtener_escenario(
@@ -153,6 +176,11 @@ class HistoricosView(BasePresupuestoView):
 
 class LineasProductoView(BasePresupuestoView):
 
+    @extend_schema(
+        summary="Consultar líneas de producto",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+
     def get(self, request, escenario_id):
 
         with transaction.atomic():
@@ -175,6 +203,18 @@ class LineasProductoView(BasePresupuestoView):
             "datos": datos,
         })
 
+    @extend_schema(
+        summary="Guardar líneas de producto",
+        description="Registra líneas, precios y participación manual o automática.",
+        request=LineasEntradaSchema,
+        responses={
+            200: OpenApiTypes.OBJECT,
+            400: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+            409: OpenApiTypes.OBJECT,
+        },
+    )
     def put(self, request, escenario_id):
 
         escenario = obtener_escenario(

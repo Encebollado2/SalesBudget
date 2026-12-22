@@ -1,5 +1,9 @@
 from collections.abc import Mapping
 
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from .esquemas import CalculoEntradaSchema
+
 from django.shortcuts import get_object_or_404
 
 from rest_framework import status
@@ -45,6 +49,11 @@ def obtener_calculo(usuario, calculo_id):
 
 class CalculosEscenarioView(BasePresupuestoView):
 
+    @extend_schema(
+        summary="Consultar historial de cálculos",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+
     def get(self, request, escenario_id):
         escenario = obtener_escenario(
             request.user,
@@ -56,6 +65,18 @@ class CalculosEscenarioView(BasePresupuestoView):
             "datos": calculos_de_escenario(escenario)
         })
 
+    @extend_schema(
+        summary="Generar presupuesto de ventas",
+        request=CalculoEntradaSchema,
+        responses={
+            201: OpenApiTypes.OBJECT,
+            400: OpenApiTypes.OBJECT,
+            401: OpenApiTypes.OBJECT,
+            403: OpenApiTypes.OBJECT,
+            404: OpenApiTypes.OBJECT,
+            409: OpenApiTypes.OBJECT,
+        },
+    )
     def post(self, request, escenario_id):
         escenario = obtener_escenario(
             request.user,
@@ -111,6 +132,11 @@ class CalculosEscenarioView(BasePresupuestoView):
 
 class CalculoDetalleView(BasePresupuestoView):
 
+    @extend_schema(
+        summary="Consultar detalle del cálculo",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+
     def get(self, request, calculo_id):
         calculo = obtener_calculo(
             request.user,
@@ -124,6 +150,11 @@ class CalculoDetalleView(BasePresupuestoView):
 
 
 class CalculoResumenView(BasePresupuestoView):
+
+    @extend_schema(
+        summary="Consultar resumen del presupuesto",
+        responses={200: OpenApiTypes.OBJECT},
+    )
 
     def get(self, request, calculo_id):
         calculo = obtener_calculo(
