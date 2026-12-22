@@ -1,0 +1,136 @@
+{% extends 'empresas/base.html' %}
+{% load static %}
+{% block titulo %}Datos del presupuesto{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'empresas/entradas.css' %}">{% endblock %}
+{% block contenido %}
+<div id="entrada-app">
+    <a class="back" href="{% url 'presupuestos:lista' %}">← Volver a escenarios</a>
+    <section class="heading entry-heading">
+        <div>
+            <h1 id="entry-title">Ventas históricas</h1>
+            <p id="entry-description">Prepara las unidades vendidas por período para proyectar las ventas.</p>
+        </div>
+        <span class="draft-badge">Borrador temporal</span>
+    </section>
+
+    {% if escenarios %}
+    <section class="panel entry-context" aria-label="Escenario seleccionado">
+        <div class="field entry-select">
+            <label for="entry-scenario">Escenario de presupuesto</label>
+            <select id="entry-scenario">
+                {% for escenario in escenarios %}
+                <option value="{{ escenario.pk }}"
+                    data-empresa="{{ escenario.empresa.nombre }}"
+                    data-periodo="{{ escenario.tipo_periodo }}"
+                    data-periodo-label="{{ escenario.get_tipo_periodo_display }}"
+                    data-unidad="{{ escenario.empresa.unidad_medida }}"
+                    data-moneda="{{ escenario.empresa.moneda }}"
+                    data-horizonte="{{ escenario.horizonte }}"
+                    {% if escenario.pk == seleccionado.pk %}selected{% endif %}>{{ escenario.empresa.nombre }} — {{ escenario.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <dl class="context-details">
+            <div><dt>Período</dt><dd id="entry-period">{{ seleccionado.get_tipo_periodo_display }}</dd></div>
+            <div><dt>Unidad</dt><dd id="entry-unit">{{ seleccionado.empresa.unidad_medida }}</dd></div>
+            <div><dt>Horizonte</dt><dd id="entry-horizon">{{ seleccionado.horizonte }}</dd></div>
+            <div><dt>Moneda</dt><dd id="entry-currency">{{ seleccionado.empresa.moneda }}</dd></div>
+        </dl>
+    </section>
+    <div class="entry-notice" role="note">
+        <span aria-hidden="true">ⓘ</span><p><strong>Modo de preparación.</strong> Todavía no se guardan datos en PostgreSQL. Puedes alternar entre ambas pestañas; cambiar de escenario, recargar o salir borra el borrador.</p>
+    </div>
+    <noscript><p class="entry-notice">Habilita JavaScript para usar los formularios temporales.</p></noscript>
+    <div id="entry-workspace" hidden>
+        <nav class="entry-tabs" aria-label="Datos de entrada">
+            <a href="#historicos" data-entry-link="historicos">Ventas históricas</a>
+            <a href="#lineas" data-entry-link="lineas">Líneas de producto</a>
+        </nav>
+
+        <section id="entry-historicos" data-entry-section="historicos">
+            <div class="entry-layout">
+                <section class="panel editor-panel" aria-labelledby="history-heading">
+                    <div class="panel-header editor-header">
+                        <div><h2 id="history-heading">Períodos históricos</h2><p class="panel-subtitle" id="date-rule"></p></div>
+                        <button type="button" class="button secondary" id="add-history">+ Añadir período</button>
+                    </div>
+                    <div class="editor-head history-grid" aria-hidden="true"><span>#</span><span>Inicio del período</span><span>Unidades vendidas</span><span></span></div>
+                    <div id="history-rows" class="editor-rows"></div>
+                    <div class="editor-footer">
+                        <button type="button" class="button secondary" id="complete-dates">Completar fechas</button>
+                        <button type="button" class="button primary" id="validate-history">Validar históricos</button>
+                    </div>
+                    <div class="validation-box" id="history-validation" role="status" hidden></div>
+                </section>
+                <aside class="panel validation-panel" aria-label="Resumen de ventas históricas">
+                    <div class="panel-header"><h2>Resumen de históricos</h2></div>
+                    <div class="summary-body">
+                        <div class="summary-metric"><span>Períodos completos</span><strong id="history-count">0 / 5</strong><progress id="history-progress" value="0" max="5" aria-label="Períodos completos"></progress></div>
+                        <div class="summary-metric"><span>Total de unidades válidas</span><strong id="history-total">0</strong><small id="history-unit"></small></div>
+                        <div class="summary-rules">
+                            <h3>Requisitos para calcular</h3>
+                            <ul><li>Mínimo cinco períodos.</li><li>Fechas consecutivas y sin duplicados.</li><li>Unidades enteras no negativas.</li></ul>
+                        </div>
+                        <a href="#lineas" class="button secondary full" data-entry-link="lineas">Ir a líneas de producto →</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section id="entry-lineas" data-entry-section="lineas" hidden>
+            <div class="entry-layout">
+                <section class="panel editor-panel" aria-labelledby="lines-heading">
+                    <div class="panel-header editor-header">
+                        <div><h2 id="lines-heading">Composición de las ventas</h2><p class="panel-subtitle">Indica el porcentaje y precio unitario de cada línea.</p></div>
+                        <button type="button" class="button secondary" id="add-line">+ Añadir línea</button>
+                    </div>
+                    <div class="editor-head line-grid" aria-hidden="true"><span>#</span><span>Nombre</span><span>Participación (%)</span><span>Precio (USD)</span><span></span></div>
+                    <div id="line-rows" class="editor-rows"></div>
+                    <div class="editor-footer">
+                        <button type="button" class="button secondary" id="complete-share">Completar última participación</button>
+                        <button type="button" class="button primary" id="validate-lines">Validar líneas</button>
+                    </div>
+                    <div class="validation-box" id="line-validation" role="status" hidden></div>
+                </section>
+                <aside class="panel validation-panel" aria-label="Resumen de participaciones">
+                    <div class="panel-header"><h2>Participación total</h2></div>
+                    <div class="summary-body">
+                        <div class="summary-metric"><span>Total ingresado</span><strong id="share-total">0,00 %</strong><progress id="share-progress" value="0" max="10000" aria-label="Participación total"></progress><small id="share-balance" aria-live="polite">Faltan 100,00 %</small></div>
+                        <div class="summary-metric"><span>Líneas completas</span><strong id="line-count">0</strong></div>
+                        <div class="summary-rules">
+                            <h3>Requisitos para calcular</h3>
+                            <ul><li>Una o más líneas con nombre.</li><li>Participaciones que sumen 100 %.</li><li>Precio mayor a cero, hasta dos decimales.</li><li>La última línea recibirá el remanente de unidades.</li></ul>
+                        </div>
+                        <a href="#historicos" class="button secondary full" data-entry-link="historicos">← Revisar ventas históricas</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </div>
+    <template id="history-template">
+        <div class="editor-row history-grid">
+            <span class="row-index"></span>
+            <label class="entry-cell"><span>Inicio del período</span><input type="date" data-field="fecha" min="0001-01-01" max="9999-12-31" required></label>
+            <label class="entry-cell"><span>Unidades vendidas</span><input type="text" inputmode="numeric" data-field="unidades" maxlength="19" placeholder="0" required></label>
+            <button type="button" class="remove-row" data-remove>Quitar</button>
+        </div>
+    </template>
+    <template id="line-template">
+        <div class="editor-row line-grid">
+            <span class="row-index"></span>
+            <label class="entry-cell"><span>Nombre</span><input type="text" data-field="nombre" maxlength="100" placeholder="Ej. Damas" required></label>
+            <label class="entry-cell"><span>Participación (%)</span><input type="text" inputmode="decimal" data-field="participacion" maxlength="7" placeholder="0,00" required></label>
+            <label class="entry-cell"><span>Precio (USD)</span><input type="text" inputmode="decimal" data-field="precio" maxlength="13" placeholder="0,00" required></label>
+            <button type="button" class="remove-row" data-remove>Quitar</button>
+        </div>
+    </template>
+    <script src="{% static 'empresas/entradas.js' %}" defer></script>
+    {% else %}
+    <div class="panel empty">
+        <h2>No hay escenarios registrados</h2>
+        <p>Necesitas un escenario antes de preparar los datos del presupuesto.</p>
+        {% if perms.presupuestos.add_escenario %}<a class="button primary" href="{% url 'presupuestos:crear' %}">Crear escenario</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

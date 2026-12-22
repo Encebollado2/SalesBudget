@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#102f3e">
     <title>{% block titulo %}Empresas{% endblock %} | SalesBudget</title>
     <link rel="stylesheet" href="{% static 'empresas/empresas.css' %}">
+    {% block estilos %}{% endblock %}
 </head>
 <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -27,10 +28,15 @@
                     {% if perms.empresas.view_empresa %}<a class="nav-link{% if request.resolver_match.namespace == 'empresas' %} active{% endif %}" href="{% url 'empresas:lista' %}"{% if request.resolver_match.namespace == 'empresas' %} aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▥</span> Empresas</a>{% endif %}
                     {% if perms.presupuestos.view_escenario %}<a class="nav-link{% if request.resolver_match.namespace == 'presupuestos' %} active{% endif %}" href="{% url 'presupuestos:lista' %}"{% if request.resolver_match.namespace == 'presupuestos' %} aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▤</span> Escenarios</a>{% endif %}
                 </div>
+                {% if perms.presupuestos.view_escenario and perms.presupuestos.change_escenario %}
+                <div class="nav-group">
+                    <p class="nav-label">Datos del presupuesto</p>
+                    <a class="nav-link" data-entry-link="historicos" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#historicos"><span class="nav-icon" aria-hidden="true">◷</span> Ventas históricas</a>
+                    <a class="nav-link" data-entry-link="lineas" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#lineas"><span class="nav-icon" aria-hidden="true">▧</span> Líneas de producto</a>
+                </div>
+                {% endif %}
                 <div class="nav-group pending-nav">
                     <p class="nav-label">Próximamente</p>
-                    <span class="nav-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">◷</span> Ventas históricas</span>
-                    <span class="nav-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">▧</span> Líneas de producto</span>
                     <span class="nav-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">↗</span> Proyecciones</span>
                     <span class="nav-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">≡</span> Resultados</span>
                 </div>

@@ -50,6 +50,7 @@
                         {% if perms.presupuestos.change_escenario or perms.presupuestos.add_escenario %}<td><div class="row-actions">
                             {% if perms.presupuestos.change_escenario %}
                                 <a class="edit" href="{% url 'presupuestos:editar' escenario.pk %}">Editar</a>
+                                <a class="edit" href="{% url 'preparar_entradas' %}?escenario={{ escenario.pk }}#historicos">Preparar datos</a>
                             {% endif %}
                             {% if perms.presupuestos.add_escenario %}
                                 <form method="post" action="{% url 'presupuestos:duplicar' escenario.pk %}">
