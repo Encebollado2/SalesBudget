@@ -74,11 +74,35 @@ def rol_de(usuario):
 
 
 def empresas_permitidas(usuario):
-    """Empresas que el usuario puede consultar (para vistas y API)."""
+    """Devuelve exclusivamente las empresas autorizadas."""
     from .models import Empresa
 
-    if not usuario.is_authenticated:
+    if not usuario.is_authenticated or not usuario.is_active:
         return Empresa.objects.none()
-    if usuario.is_superuser or rol_de(usuario) == ROL_ADMINISTRADOR:
+
+    if usuario.is_superuser:
         return Empresa.objects.all()
-    return Empresa.objects.filter(usuarios_asignados__usuario=usuario).distinct()
+
+    rol = rol_de(usuario)
+
+    if rol == ROL_ADMINISTRADOR:
+        return Empresa.objects.all()
+
+    if rol not in (ROL_ANALISTA, ROL_GERENTE):
+        return Empresa.objects.none()
+
+    return Empresa.objects.filter(
+        usuarios_asignados__usuario=usuario
+    ).distinct()
+
+
+def puede_modificar(usuario):
+    """Comprueba si el usuario tiene un rol de escritura."""
+
+    if not usuario.is_authenticated or not usuario.is_active:
+        return False
+
+    return usuario.is_superuser or rol_de(usuario) in (
+        ROL_ADMINISTRADOR,
+        ROL_ANALISTA,
+    )
