@@ -4,30 +4,78 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102f3e">
     <title>{% block titulo %}Empresas{% endblock %} | SalesBudget</title>
     <link rel="stylesheet" href="{% static 'empresas/empresas.css' %}">
+    {% block estilos %}{% endblock %}
 </head>
 <body>
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a class="brand" href="{% url 'empresas:lista' %}">Sales<span>Budget</span></a>
-            {% if user.is_authenticated %}
-                <div class="account">
-                    <span>{{ user.get_username }}</span>
-                    <form method="post" action="{% url 'empresas:salir' %}">{% csrf_token %}
-                        <button class="logout" type="submit">Cerrar sesión</button>
-                    </form>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    {% if user.is_authenticated %}
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-head">
+                <a class="brand" href="{% url 'inicio' %}">
+                    <span class="brand-mark" aria-hidden="true">SB</span>
+                    <span>Sales<span class="brand-accent">Budget</span></span>
+                </a>
+                <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" hidden>Menú <span aria-hidden="true">☰</span></button>
+            </div>
+            <nav id="navigation" class="navigation" aria-label="Navegación principal">
+                <div class="nav-group">
+                    <p class="nav-label">General</p>
+                    <a class="nav-link{% if request.resolver_match.url_name == 'inicio' %} active{% endif %}" href="{% url 'inicio' %}"{% if request.resolver_match.url_name == 'inicio' %} aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▦</span> Panel general</a>
+                    {% if perms.empresas.view_empresa %}<a class="nav-link{% if request.resolver_match.namespace == 'empresas' %} active{% endif %}" href="{% url 'empresas:lista' %}"{% if request.resolver_match.namespace == 'empresas' %} aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▥</span> Empresas</a>{% endif %}
+                    {% if perms.presupuestos.view_escenario %}<a class="nav-link{% if request.resolver_match.namespace == 'presupuestos' %} active{% endif %}" href="{% url 'presupuestos:lista' %}"{% if request.resolver_match.namespace == 'presupuestos' %} aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▤</span> Escenarios</a>{% endif %}
                 </div>
-            {% endif %}
+                {% if perms.presupuestos.view_escenario %}
+                <div class="nav-group">
+                    <p class="nav-label">Datos del presupuesto</p>
+                    <a class="nav-link" data-entry-link="historicos" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#historicos"><span class="nav-icon" aria-hidden="true">◷</span> Ventas históricas</a>
+                    <a class="nav-link" data-entry-link="lineas" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#lineas"><span class="nav-icon" aria-hidden="true">▧</span> Líneas de producto</a>
+                    <a class="nav-link" data-entry-link="proyecciones" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#proyecciones"><span class="nav-icon" aria-hidden="true">↗</span> Proyecciones</a>
+                    <a class="nav-link" data-entry-link="resultados" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#resultados"><span class="nav-icon" aria-hidden="true">≡</span> Resultados</a>
+                </div>
+                {% endif %}
+            </nav>
+            <div class="sidebar-footer">Planificación de ventas</div>
+        </aside>
+        <div class="workspace">
+            <header class="topbar">
+                <div class="topbar-inner">
+                    <span class="breadcrumb">Espacio de trabajo</span>
+                    <div class="account">
+                        <span class="avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span>
+                        <span class="account-name">{{ user.get_username }}</span>
+                        <form method="post" action="{% url 'empresas:salir' %}">{% csrf_token %}
+                            <button class="logout" type="submit">Cerrar sesión</button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+    {% else %}
+    <div class="guest-shell">
+        <header class="guest-header">
+            <a class="brand" href="{% url 'inicio' %}">
+                <span class="brand-mark" aria-hidden="true">SB</span>
+                <span>Sales<span class="brand-accent">Budget</span></span>
+            </a>
+        </header>
+    {% endif %}
+            <main class="content" id="contenido" tabindex="-1">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="notification{% if message.tags == 'error' %} notification-error{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                {% block contenido %}{% endblock %}
+            </main>
+    {% if user.is_authenticated %}
         </div>
-    </header>
-    <main class="content">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="notification" role="status">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
-        {% block contenido %}{% endblock %}
-    </main>
+    </div>
+    <script src="{% static 'empresas/navigation.js' %}" defer></script>
+    {% else %}
+    </div>
+    {% endif %}
 </body>
 </html>
