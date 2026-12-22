@@ -39,8 +39,11 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+
     # Librerias externas
-    'rest_framework',
+    "rest_framework",
+    "rest_framework.authtoken",
+    "api",
 
     # Aplicaciones de SalesBudget
     'empresas',
