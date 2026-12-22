@@ -136,7 +136,7 @@ class AutenticacionTests(APITestCase):
         )
 
     def test_perfil_con_rol(self):
-        grupo = Group.objects.create(name="analista")
+        grupo, _ = Group.objects.get_or_create(name="analista")
         self.usuario.groups.add(grupo)
 
         self.autenticar()
