@@ -33,13 +33,10 @@
                     <p class="nav-label">Datos del presupuesto</p>
                     <a class="nav-link" data-entry-link="historicos" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#historicos"><span class="nav-icon" aria-hidden="true">◷</span> Ventas históricas</a>
                     <a class="nav-link" data-entry-link="lineas" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#lineas"><span class="nav-icon" aria-hidden="true">▧</span> Líneas de producto</a>
+                    <a class="nav-link" data-entry-link="proyecciones" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#proyecciones"><span class="nav-icon" aria-hidden="true">↗</span> Proyecciones</a>
+                    <a class="nav-link" data-entry-link="resultados" href="{% if request.resolver_match.url_name != 'preparar_entradas' %}{% url 'preparar_entradas' %}{% endif %}#resultados"><span class="nav-icon" aria-hidden="true">≡</span> Resultados</a>
                 </div>
                 {% endif %}
-                <div class="nav-group pending-nav">
-                    <p class="nav-label">Próximamente</p>
-                    <span class="nav-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">↗</span> Proyecciones</span>
-                    <span class="nav-link disabled" aria-disabled="true"><span class="nav-icon" aria-hidden="true">≡</span> Resultados</span>
-                </div>
             </nav>
             <div class="sidebar-footer">Planificación de ventas</div>
         </aside>

@@ -1,5 +1,9 @@
 # Frontend: preparación de entradas del presupuesto
 
+> Actualización: el flujo incluye participación automática y vista previa de
+> proyecciones/resultados. Consulta [frontend-vista-previa.md](frontend-vista-previa.md).
+> El contenido siguiente documenta la fase anterior.
+
 Avance de Sprint 2 sobre `feature/frontend` (base e18b172). Esta versión
 permite introducir y validar borradores, no registrar ventas en PostgreSQL.
 
