@@ -1,0 +1,219 @@
+{% extends 'empresas/base.html' %}
+{% load static %}
+{% block titulo %}Datos del presupuesto{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{% static 'empresas/entradas.css' %}">{% endblock %}
+{% block contenido %}
+<div id="entrada-app" data-editable="{% if puede_editar %}true{% else %}false{% endif %}"
+    data-calculo-url="{% url 'api:calculos-detalle' 0 %}"
+    data-resumen-url="{% url 'api:calculos-resumen' 0 %}">
+    <a class="back" href="{% url 'presupuestos:lista' %}">← Volver a escenarios</a>
+    <section class="heading entry-heading">
+        <div>
+            <h1 id="entry-title">Ventas históricas</h1>
+            <p id="entry-description">Consulta las unidades vendidas por período para proyectar las ventas.</p>
+        </div>
+        <span id="entry-badge" class="draft-badge">{% if puede_editar %}Cargando datos…{% else %}Solo lectura{% endif %}</span>
+    </section>
+
+    {% if escenarios %}
+    <section class="panel entry-context" aria-label="Escenario seleccionado">
+        <div class="field entry-select">
+            <label for="entry-scenario">Escenario de presupuesto</label>
+            <select id="entry-scenario">
+                {% for escenario in escenarios %}
+                <option value="{{ escenario.pk }}"
+                    data-empresa="{{ escenario.empresa.nombre }}"
+                    data-empresa-url="{% url 'api:empresas-detalle' escenario.empresa_id %}"
+                    data-escenario-url="{% url 'api:escenarios-detalle' escenario.pk %}"
+                    data-historicos-url="{% url 'api:historicos' escenario.pk %}"
+                    data-lineas-url="{% url 'api:lineas' escenario.pk %}"
+                    data-calculos-url="{% url 'api:calculos-lista' escenario.pk %}"
+                    data-periodo="{{ escenario.tipo_periodo }}"
+                    data-periodo-label="{{ escenario.get_tipo_periodo_display }}"
+                    data-unidad="{{ escenario.empresa.unidad_medida }}"
+                    data-moneda="{{ escenario.empresa.moneda }}"
+                    data-horizonte="{{ escenario.horizonte }}"
+                    {% if escenario.pk == seleccionado.pk %}selected{% endif %}>{{ escenario.empresa.nombre }} — {{ escenario.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <dl class="context-details">
+            <div><dt>Período</dt><dd id="entry-period">{{ seleccionado.get_tipo_periodo_display }}</dd></div>
+            <div><dt>Unidad</dt><dd id="entry-unit">{{ seleccionado.empresa.unidad_medida }}</dd></div>
+            <div><dt>Horizonte</dt><dd id="entry-horizon">{{ seleccionado.horizonte }}</dd></div>
+            <div><dt>Moneda</dt><dd id="entry-currency">{{ seleccionado.empresa.moneda }}</dd></div>
+        </dl>
+    </section>
+    <div class="entry-sync" aria-label="Estado de sincronización">
+        <div><strong id="entry-revision">Revisión: —</strong><p id="entry-status" role="status" aria-live="polite">Consultando los datos guardados…</p></div>
+        <button type="button" id="reload-entries" class="button secondary">Recargar datos</button>
+    </div>
+    <noscript><p class="entry-notice">Habilita JavaScript para consultar los datos y cálculos.</p></noscript>
+    <div id="entry-workspace" hidden>
+        <div id="entry-csrf" hidden>{% csrf_token %}</div>
+        <nav class="entry-tabs" aria-label="Preparación y cálculo">
+            <a href="#historicos" data-entry-link="historicos">Ventas históricas</a>
+            <a href="#lineas" data-entry-link="lineas">Líneas de producto</a>
+            <a href="#proyecciones" data-entry-link="proyecciones">Proyecciones</a>
+            <a href="#resultados" data-entry-link="resultados">Resultados</a>
+        </nav>
+
+        <section id="calculation-picker" class="panel calculation-picker" hidden>
+            <div class="field">
+                <label for="calculation-select">Historial de cálculos</label>
+                <select id="calculation-select" aria-describedby="calculation-meta"><option value="">Sin cálculos guardados</option></select>
+            </div>
+            <div id="calculation-meta" role="status"><strong id="calculation-state">Sin cálculo seleccionado</strong><p id="calculation-description"></p></div>
+        </section>
+        <section id="entry-historicos" data-entry-section="historicos">
+            <div class="entry-layout">
+                <section class="panel editor-panel" aria-labelledby="history-heading">
+                    <div class="panel-header editor-header">
+                        <div><h2 id="history-heading">Períodos históricos</h2><p class="panel-subtitle" id="date-rule"></p></div>
+                        <button type="button" class="button secondary" id="add-history" data-edit-only>+ Añadir período</button>
+                    </div>
+                    <div class="editor-head history-grid" aria-hidden="true"><span>#</span><span>Inicio del período</span><span>Unidades vendidas</span><span></span></div>
+                    <div id="history-rows" class="editor-rows"></div>
+                    <p id="history-empty" class="empty-entries" hidden>No hay períodos históricos guardados.</p>
+                    <div class="editor-footer" data-edit-only>
+                        <button type="button" class="button secondary" id="complete-dates">Completar fechas</button>
+                        <button type="button" class="button primary" id="validate-history">Guardar históricos</button>
+                    </div>
+                    <div class="validation-box" id="history-validation" role="status" hidden></div>
+                </section>
+                <aside class="panel validation-panel" aria-label="Resumen de ventas históricas">
+                    <div class="panel-header"><h2>Resumen de históricos</h2></div>
+                    <div class="summary-body">
+                        <div class="summary-metric"><span>Períodos completos</span><strong id="history-count">0 / 5</strong><progress id="history-progress" value="0" max="5" aria-label="Períodos completos"></progress></div>
+                        <div class="summary-metric"><span>Total de unidades válidas</span><strong id="history-total">0</strong><small id="history-unit"></small></div>
+                        <div class="summary-rules">
+                            <h3>Requisitos para calcular</h3>
+                            <ul><li>Mínimo cinco períodos.</li><li>Fechas consecutivas y sin duplicados.</li><li>Unidades enteras no negativas.</li></ul>
+                        </div>
+                        <a href="#lineas" class="button secondary full" data-entry-link="lineas">Ir a líneas de producto →</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section id="entry-lineas" data-entry-section="lineas" hidden>
+            <div class="entry-layout">
+                <section class="panel editor-panel" aria-labelledby="lines-heading">
+                    <div class="panel-header editor-header">
+                        <div><h2 id="lines-heading">Composición de las ventas</h2><p class="panel-subtitle">Define la participación y el precio unitario de cada línea.</p></div>
+                        <button type="button" class="button secondary" id="add-line" data-edit-only>+ Añadir línea</button>
+                    </div>
+                    <div class="share-mode">
+                        <label for="share-mode">Modo de participación</label>
+                        <select id="share-mode"><option value="manual">Manual por porcentaje</option><option value="automatico">Automática por unidades vendidas</option></select>
+                        <p id="share-mode-help">Ingresa porcentajes que sumen exactamente 100 %.</p>
+                    </div>
+                    <div class="editor-head line-grid" aria-hidden="true"><span>#</span><span>Nombre</span><span id="share-column">Participación (%)</span><span>Precio (USD)</span><span></span></div>
+                    <div id="line-rows" class="editor-rows"></div>
+                    <p id="lines-empty" class="empty-entries" hidden>No hay líneas registradas.</p>
+                    <div class="editor-footer" data-edit-only>
+                        <button type="button" class="button secondary" id="complete-share">Completar última participación</button>
+                        <button type="button" class="button primary" id="validate-lines">Guardar líneas</button>
+                    </div>
+                    <div class="validation-box" id="line-validation" role="status" hidden></div>
+                </section>
+                <aside class="panel validation-panel" aria-label="Resumen de participaciones">
+                    <div class="panel-header"><h2>Participación total</h2></div>
+                    <div class="summary-body">
+                        <div class="summary-metric"><span id="share-total-label">Total ingresado</span><strong id="share-total">0,00 %</strong><progress id="share-progress" value="0" max="10000" aria-label="Participación total"></progress><small id="share-balance" aria-live="polite">Faltan 100,00 %</small></div>
+                        <div class="summary-metric"><span>Líneas completas</span><strong id="line-count">0</strong></div>
+                        <div class="summary-rules">
+                            <h3>Requisitos para calcular</h3>
+                            <ul><li>Una o más líneas con nombre.</li><li>Participaciones que sumen 100 %.</li><li>Precio mayor a cero, hasta dos decimales.</li><li>La última línea recibirá el remanente de unidades.</li></ul>
+                        </div>
+                        <a href="#proyecciones" class="button primary full" data-entry-link="proyecciones">Ir a proyecciones →</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
+        <section id="entry-proyecciones" data-entry-section="proyecciones" hidden>
+            <section class="panel preview-toolbar">
+                <div><h2>{% if puede_editar %}Generar presupuesto{% else %}Cálculos guardados{% endif %}</h2><p class="panel-subtitle">Método de mínimos cuadrados · {% if puede_editar %}utiliza los datos guardados. Cada cálculo se conserva.{% else %}consulta los cálculos del escenario seleccionado.{% endif %}</p></div>
+                <button type="button" class="button primary" id="generate-preview" data-edit-only>Generar cálculo</button>
+            </section>
+            <div id="preview-status" class="preview-status" role="status" aria-live="polite">{% if puede_editar %}Guarda los históricos y las líneas antes de generar un cálculo.{% else %}Selecciona un cálculo en el historial para consultar su detalle.{% endif %}</div>
+            <div id="projection-content" hidden>
+                <p class="mobile-scroll-note">Desliza horizontalmente el gráfico y las tablas para ver todos los períodos y columnas.</p>
+                <div class="preview-metrics">
+                    <div class="panel preview-metric"><span>Unidades proyectadas</span><strong id="projected-total"></strong><small id="projected-unit"></small></div>
+                    <div class="panel preview-metric"><span>Intercepto (a)</span><strong id="coefficient-a"></strong><small>Valor estimado en X = 0</small></div>
+                    <div class="panel preview-metric"><span>Pendiente (b)</span><strong id="coefficient-b"></strong><small>Variación por período</small></div>
+                    <div class="panel preview-metric"><span>R²</span><strong id="coefficient-r2"></strong><small>Coeficiente de determinación</small></div>
+                </div>
+                <section class="panel preview-panel">
+                    <div class="panel-header"><div><h2>Históricos y proyecciones</h2><p class="panel-subtitle" id="preview-equation"></p></div><div class="chart-legend"><span><i></i> Histórico</span><span><i class="forecast"></i> Proyección</span></div></div>
+                    <div class="chart-scroll" tabindex="0" aria-label="Gráfico de unidades por período"><div id="preview-chart" class="preview-chart"></div></div>
+                </section>
+                <section class="panel preview-panel">
+                    <div class="panel-header"><h2>Períodos proyectados</h2><a class="button secondary" href="#resultados" data-entry-link="resultados">Ver resultados →</a></div>
+                    <div class="table-wrap" tabindex="0" aria-label="Períodos proyectados"><table><thead><tr><th>X</th><th>Inicio del período</th><th class="numeric">Valor estimado</th><th class="numeric">Unidades redondeadas</th></tr></thead><tbody id="projected-table"></tbody></table></div>
+                </section>
+                <section class="panel preview-panel">
+                    <div class="panel-header"><h2>Detalle del cálculo</h2></div>
+                    <dl id="sumatorias" class="preview-sums"></dl>
+                    <div class="table-wrap" tabindex="0" aria-label="Tabla de mínimos cuadrados"><table><thead><tr><th>Período</th><th>X</th><th class="numeric">Y</th><th class="numeric">X²</th><th class="numeric">XY</th><th class="numeric">Y estimada</th></tr></thead><tbody id="least-squares-table"></tbody></table></div>
+                </section>
+            </div>
+        </section>
+
+        <section id="entry-resultados" data-entry-section="resultados" hidden>
+            <div id="results-empty" class="panel empty"><h2>Aún no hay un cálculo seleccionado</h2><p>Selecciona un cálculo guardado o genera un presupuesto si tu rol lo permite.</p><a href="#proyecciones" class="button primary" data-entry-link="proyecciones">Ir a proyecciones</a></div>
+            <div id="results-content" hidden>
+                <p class="mobile-scroll-note">Desliza horizontalmente las tablas para ver todas las columnas.</p>
+                <div class="preview-metrics result-metrics">
+                    <div class="panel preview-metric"><span>Ventas brutas proyectadas</span><strong id="gross-total"></strong><small id="gross-currency"></small></div>
+                    <div class="panel preview-metric"><span>Unidades proyectadas</span><strong id="result-unit-total"></strong><small id="result-unit"></small></div>
+                    <div class="panel preview-metric"><span>Períodos proyectados</span><strong id="result-period-count"></strong><small id="result-line-count"></small></div>
+                </div>
+                <section class="panel preview-panel">
+                    <div class="panel-header"><div><h2>Ventas brutas por período</h2><p class="panel-subtitle">Ingresos estimados antes de descuentos o gastos.</p></div></div>
+                    <div id="gross-chart" class="gross-chart"></div>
+                    <div class="table-wrap" tabindex="0" aria-label="Resumen por período"><table><thead><tr><th>Período</th><th class="numeric">Unidades</th><th class="numeric">Ventas brutas</th></tr></thead><tbody id="gross-periods"></tbody></table></div>
+                </section>
+                <section class="panel preview-panel">
+                    <div class="panel-header"><h2>Resumen por línea de producto</h2></div>
+                    <div class="table-wrap" tabindex="0" aria-label="Resumen por línea"><table><thead><tr><th>Línea</th><th class="numeric">Participación</th><th class="numeric">Precio unitario</th><th class="numeric">Unidades</th><th class="numeric">Ventas brutas</th></tr></thead><tbody id="gross-lines"></tbody></table></div>
+                </section>
+                <section class="panel preview-panel">
+                    <div class="panel-header"><div><h2>Distribución detallada</h2><p class="panel-subtitle">Unidades redondeadas y ventas brutas por período y línea.</p></div></div>
+                    <div class="table-wrap" tabindex="0" aria-label="Distribución por período y línea"><table><thead><tr><th>Período</th><th>Línea</th><th class="numeric">Unidades</th><th class="numeric">Ventas brutas</th></tr></thead><tbody id="distribution-table"></tbody></table></div>
+                </section>
+                <p class="preview-footnote">Resultados del cálculo guardado seleccionado. Los cambios posteriores de entradas no sobrescriben sus valores.</p>
+            </div>
+        </section>
+    </div>
+    <template id="history-template">
+        <div class="editor-row history-grid">
+            <span class="row-index"></span>
+            <label class="entry-cell"><span>Inicio del período</span><input type="date" data-field="fecha" min="0001-01-01" max="9999-12-31" required></label>
+            <label class="entry-cell"><span>Unidades vendidas</span><input type="text" inputmode="numeric" data-field="unidades" maxlength="19" placeholder="0" required></label>
+            <button type="button" class="remove-row" data-remove data-edit-only>Quitar</button>
+        </div>
+    </template>
+    <template id="line-template">
+        <div class="editor-row line-grid">
+            <span class="row-index"></span>
+            <label class="entry-cell"><span>Nombre</span><input type="text" data-field="nombre" maxlength="100" placeholder="Ej. Damas" required></label>
+            <div class="share-cell">
+                <label class="entry-cell" data-manual><span>Participación (%)</span><input type="text" inputmode="decimal" data-field="participacion" maxlength="7" placeholder="0,00" required></label>
+                <label class="entry-cell" data-auto hidden><span>Unidades vendidas</span><input type="text" inputmode="numeric" data-field="unidades_vendidas" maxlength="19" placeholder="0" disabled><small class="auto-share" data-auto-share>—</small></label>
+            </div>
+            <label class="entry-cell"><span>Precio (USD)</span><input type="text" inputmode="decimal" data-field="precio" maxlength="13" placeholder="0,00" required></label>
+            <button type="button" class="remove-row" data-remove data-edit-only>Quitar</button>
+        </div>
+    </template>
+    <script src="{% static 'empresas/entradas.js' %}" defer></script>
+    {% else %}
+    <div class="panel empty">
+        <h2>No hay escenarios registrados</h2>
+        <p>Necesitas un escenario antes de preparar los datos del presupuesto.</p>
+        {% if perms.presupuestos.add_escenario %}<a class="button primary" href="{% url 'presupuestos:crear' %}">Crear escenario</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

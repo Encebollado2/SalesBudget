@@ -12,7 +12,7 @@
     {% endif %}
 </section>
 
-<form method="get" class="field" style="max-width: 420px;">
+<form method="get" class="field filter-field">
     <label for="filtro-empresa">Filtrar por empresa</label>
     <select id="filtro-empresa" name="empresa" onchange="this.form.submit()">
         <option value="">Todas las empresas</option>
@@ -29,7 +29,7 @@
         <span class="count">{{ escenarios|length }} escenario{{ escenarios|length|pluralize:"s" }}</span>
     </div>
     {% if escenarios %}
-        <div class="table-wrap">
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Tabla de escenarios">
             <table>
                 <thead>
                     <tr>
@@ -47,17 +47,18 @@
                         <td>{{ escenario.empresa.nombre }}</td>
                         <td><span class="currency">{{ escenario.get_tipo_periodo_display }}</span></td>
                         <td>{{ escenario.horizonte }}</td>
-                        <td style="white-space: nowrap;">
+                        <td><div class="row-actions">
                             {% if perms.presupuestos.change_escenario %}
                                 <a class="edit" href="{% url 'presupuestos:editar' escenario.pk %}">Editar</a>
                             {% endif %}
+                            <a class="edit" href="{% url 'preparar_entradas' %}?escenario={{ escenario.pk }}{% if perms.presupuestos.change_escenario %}#historicos{% else %}#resultados{% endif %}">{% if perms.presupuestos.change_escenario %}Datos y cálculos{% else %}Consultar presupuesto{% endif %}</a>
                             {% if perms.presupuestos.add_escenario %}
-                                <form method="post" action="{% url 'presupuestos:duplicar' escenario.pk %}" style="display: inline; margin-left: 14px;">
+                                <form method="post" action="{% url 'presupuestos:duplicar' escenario.pk %}">
                                     {% csrf_token %}
-                                    <button class="edit" type="submit" style="background: none; border: 0; padding: 0; font: inherit; color: var(--teal-dark); cursor: pointer;">Duplicar</button>
+                                    <button class="edit link-button" type="submit">Duplicar</button>
                                 </form>
                             {% endif %}
-                        </td>
+                        </div></td>
                     </tr>
                     {% endfor %}
                 </tbody>

@@ -15,17 +15,20 @@
         <span class="count">{{ empresas|length }} empresa{{ empresas|length|pluralize:"s" }}</span>
     </div>
     {% if empresas %}
-        <div class="table-wrap">
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Tabla de empresas">
             <table>
-                <thead><tr><th>Nombre</th><th>Unidad de medida</th><th>Moneda</th>{% if perms.empresas.change_empresa %}<th>Acciones</th>{% endif %}</tr></thead>
+                <thead><tr><th>Nombre</th><th>Unidad de medida</th><th>Moneda</th>{% if perms.empresas.change_empresa or perms.presupuestos.view_escenario %}<th>Acciones</th>{% endif %}</tr></thead>
                 <tbody>
                     {% for empresa in empresas %}
                     <tr>
                         <td><strong>{{ empresa.nombre }}</strong></td>
                         <td>{{ empresa.unidad_medida }}</td>
                         <td><span class="currency">{{ empresa.moneda }}</span></td>
-                        {% if perms.empresas.change_empresa %}
-                        <td><a class="edit" href="{% url 'empresas:editar' empresa.pk %}">Editar</a></td>
+                        {% if perms.empresas.change_empresa or perms.presupuestos.view_escenario %}
+                        <td><div class="row-actions">
+                            {% if perms.empresas.change_empresa %}<a class="edit" href="{% url 'empresas:editar' empresa.pk %}">Editar</a>{% endif %}
+                            {% if perms.presupuestos.view_escenario %}<a class="edit" href="{% url 'presupuestos:lista' %}?empresa={{ empresa.pk }}">Escenarios</a>{% endif %}
+                        </div></td>
                         {% endif %}
                     </tr>
                     {% endfor %}

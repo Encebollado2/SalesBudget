@@ -1,0 +1,104 @@
+{% extends 'empresas/base.html' %}
+{% block titulo %}Panel general{% endblock %}
+{% block contenido %}
+<section class="heading dashboard-heading">
+    <div>
+        <h1>Panel general</h1>
+        <p>Consulta las empresas y escenarios con los que planificas tus ventas.</p>
+    </div>
+    {% if perms.presupuestos.view_escenario and perms.presupuestos.add_escenario %}
+        <a class="button primary" href="{% url 'presupuestos:crear' %}">+ Crear escenario</a>
+    {% elif perms.empresas.view_empresa and perms.empresas.add_empresa %}
+        <a class="button primary" href="{% url 'empresas:crear' %}">+ Registrar empresa</a>
+    {% endif %}
+</section>
+
+{% if ver_empresas or ver_escenarios %}
+<section class="stats-grid" aria-label="Indicadores de planificación">
+    {% if ver_empresas %}
+    <article class="stat">
+        <div class="stat-top"><span>Empresas registradas</span><span class="stat-symbol" aria-hidden="true">▥</span></div>
+        <strong class="stat-value">{{ total_empresas }}</strong>
+        <a href="{% url 'empresas:lista' %}" class="stat-link">Ver empresas <span aria-hidden="true">→</span></a>
+    </article>
+    {% endif %}
+    {% if ver_escenarios %}
+    <article class="stat">
+        <div class="stat-top"><span>Escenarios registrados</span><span class="stat-symbol" aria-hidden="true">▤</span></div>
+        <strong class="stat-value">{{ total_escenarios }}</strong>
+        <a href="{% url 'presupuestos:lista' %}" class="stat-link">Ver escenarios <span aria-hidden="true">→</span></a>
+    </article>
+    {% endif %}
+    {% if ver_empresas and ver_escenarios %}
+    <article class="stat">
+        <div class="stat-top"><span>Empresas con escenarios</span><span class="stat-symbol" aria-hidden="true">✓</span></div>
+        <strong class="stat-value">{{ empresas_con_escenarios }}</strong>
+        <span class="stat-note">De {{ total_empresas }} empresas registradas</span>
+    </article>
+    {% endif %}
+</section>
+{% else %}
+<div class="panel empty" role="status">
+    <h2>Aún no tienes acceso a los módulos</h2>
+    <p>Solicita al administrador los permisos correspondientes.</p>
+</div>
+{% endif %}
+
+{% if ver_escenarios %}
+<div class="overview-grid">
+    <section class="panel recent-panel" aria-label="Escenarios recientes">
+        <div class="panel-header">
+            <div>
+                <h2>Escenarios recientes</h2>
+                <p class="panel-subtitle">Últimos escenarios actualizados</p>
+            </div>
+            <a class="text-link" href="{% url 'presupuestos:lista' %}">Ver todos <span aria-hidden="true">→</span></a>
+        </div>
+        {% if recientes %}
+        <div class="table-wrap" role="region" aria-label="Tabla de escenarios recientes" tabindex="0">
+            <table class="recent-table">
+                <thead><tr><th>Escenario / empresa</th><th>Período</th><th>Horizonte</th></tr></thead>
+                <tbody>
+                    {% for escenario in recientes %}
+                    <tr>
+                        <td>
+                            {% if perms.presupuestos.change_escenario %}
+                                <a class="row-title" href="{% url 'presupuestos:editar' escenario.pk %}">{{ escenario.nombre }}</a>
+                            {% else %}
+                                <span class="row-title">{{ escenario.nombre }}</span>
+                            {% endif %}
+                            <span class="row-subtitle">{{ escenario.empresa.nombre }}</span>
+                        </td>
+                        <td><span class="currency">{{ escenario.get_tipo_periodo_display }}</span></td>
+                        <td>{{ escenario.horizonte }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">
+            <h3>No hay escenarios registrados</h3>
+            <p>Los escenarios aparecerán aquí cuando se registren.</p>
+            {% if perms.presupuestos.add_escenario %}<a class="button primary" href="{% url 'presupuestos:crear' %}">Crear escenario</a>{% endif %}
+        </div>
+        {% endif %}
+    </section>
+    <section class="panel frequency-panel" aria-label="Escenarios por tipo de período">
+        <div class="panel-header">
+            <div><h2>Tipos de período</h2><p class="panel-subtitle">Distribución de escenarios</p></div>
+        </div>
+        <div class="chart-area">
+            {% for frecuencia in frecuencias %}
+                <div class="chart-row">
+                    <div class="chart-label"><label for="freq-{{ forloop.counter }}">{{ frecuencia.nombre }}</label><strong>{{ frecuencia.cantidad }}</strong></div>
+                    <progress id="freq-{{ forloop.counter }}" max="100" value="{{ frecuencia.porcentaje }}">{{ frecuencia.porcentaje }}%</progress>
+                </div>
+            {% endfor %}
+            {% if not total_escenarios %}<p class="stat-note">Aún no hay escenarios para visualizar.</p>{% endif %}
+        </div>
+    </section>
+</div>
+{% endif %}
+
+{% endblock %}

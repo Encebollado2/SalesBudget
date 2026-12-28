@@ -1,4 +1,5 @@
-
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -8,6 +9,14 @@ from .serializers import CalculoSerializer
 from .services.calculo import ejecutar_calculo_con_periodos
 
 
+@extend_schema(
+    summary="Calcular proyección por mínimos cuadrados",
+    request=CalculoSerializer,
+    responses={
+        200: OpenApiTypes.OBJECT,
+        400: OpenApiTypes.OBJECT,
+    },
+)
 class CalcularProyeccionView(APIView):
 
     permission_classes = [IsAuthenticated]
