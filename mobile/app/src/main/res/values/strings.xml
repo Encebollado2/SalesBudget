@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">SalesBudget</string>
+    <string name="subtitulo">Planificación y proyección de ventas</string>
+    <string name="login_titulo">Inicia sesión</string>
+    <string name="login_subtitulo">Consulta tus presupuestos y proyecciones de ventas.</string>
+    <string name="usuario">Usuario</string>
+    <string name="contrasena">Contraseña</string>
+    <string name="iniciar_sesion">Iniciar sesión</string>
+</resources>
