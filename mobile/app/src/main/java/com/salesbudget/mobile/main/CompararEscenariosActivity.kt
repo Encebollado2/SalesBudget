@@ -8,8 +8,9 @@ import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -55,9 +56,10 @@ class CompararEscenariosActivity : AppCompatActivity() {
     private lateinit var progreso: ProgressBar
     private lateinit var resultados: LinearLayout
 
-    private val naranja = Color.parseColor("#FF984F")
-    private val azul = Color.parseColor("#8DB4FF")
-    private val gris = Color.parseColor("#AEB7C3")
+    private val naranja = Color.parseColor("#FFA257")
+    private val azul = Color.parseColor("#99BBFF")
+    private val gris = Color.parseColor("#B4C1CF")
+    private val verde = Color.parseColor("#80DFB0")
     private var empresaId = -1
     private var escenarios = emptyList<Escenario>()
     private var escenarioA: Escenario? = null
@@ -97,6 +99,7 @@ class CompararEscenariosActivity : AppCompatActivity() {
         estado = findViewById(R.id.compararEstado)
         progreso = findViewById(R.id.compararProgreso)
         resultados = findViewById(R.id.compararResultados)
+        adaptarTarjetas()
 
         poner(
             R.id.compararEmpresa,
@@ -154,7 +157,7 @@ class CompararEscenariosActivity : AppCompatActivity() {
         val disponibles = escenarios.filter { it.id != otro?.id }
         if (disponibles.isEmpty()) return
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_SalesBudget_Dialog)
             .setTitle(if (esA) "Escenario A (base)" else "Escenario B")
             .setItems(disponibles.map { it.nombre }.toTypedArray()) { _, i ->
                 if (esA) escenarioA = disponibles[i] else escenarioB = disponibles[i]
@@ -258,24 +261,53 @@ class CompararEscenariosActivity : AppCompatActivity() {
         val ventasA = BigDecimal(ra.totalVentasBrutas)
         val ventasB = BigDecimal(rb.totalVentasBrutas)
 
+        val fechasA = ra.periodos.map { it.periodoInicio }.sorted()
+        val fechasB = rb.periodos.map { it.periodoInicio }.sorted()
+        val compatibilidad = CompatibilidadEscenarios.evaluar(
+            CompatibilidadEscenarios.Condiciones(
+                a.tipoPeriodo, ra.moneda, ra.unidadMedida, fechasA
+            ),
+            CompatibilidadEscenarios.Condiciones(
+                b.tipoPeriodo, rb.moneda, rb.unidadMedida, fechasB
+            )
+        )
+
         poner(R.id.compararNombreA, a.nombre)
         poner(R.id.compararNombreB, b.nombre)
-        poner(R.id.compararVentasA, dinero(ventasA, ra.moneda))
-        poner(R.id.compararVentasB, dinero(ventasB, rb.moneda))
+        // Dividir moneda e importe en líneas evita cortar cantidades en tarjetas estrechas.
+        poner(R.id.compararVentasA, "${ra.moneda}\n${formato("#,##0.00").format(ventasA)}")
+        poner(R.id.compararVentasB, "${rb.moneda}\n${formato("#,##0.00").format(ventasB)}")
         poner(R.id.compararUnidadesA, "${numero(ra.totalUnidades)} ${ra.unidadMedida}")
         poner(R.id.compararUnidadesB, "${numero(rb.totalUnidades)} ${rb.unidadMedida}")
-        poner(R.id.compararPeriodoA, "${a.tipoPeriodo} · ${ra.periodos.size} períodos")
-        poner(R.id.compararPeriodoB, "${b.tipoPeriodo} · ${rb.periodos.size} períodos")
+        poner(R.id.compararPeriodoA, "${a.tipoPeriodo} · ${fechasA.size} períodos")
+        poner(R.id.compararPeriodoB, "${b.tipoPeriodo} · ${fechasB.size} períodos")
+        poner(R.id.compararFechasA, rangoFechas(fechasA))
+        poner(R.id.compararFechasB, rangoFechas(fechasB))
         poner(R.id.compararCalculoA, "Cálculo #${ra.calculoId}")
         poner(R.id.compararCalculoB, "Cálculo #${rb.calculoId}")
 
-        val fechasA = ra.periodos.map { it.periodoInicio }.sorted()
-        val fechasB = rb.periodos.map { it.periodoInicio }.sorted()
-        val iguales = a.tipoPeriodo == b.tipoPeriodo &&
-            ra.moneda == rb.moneda && ra.unidadMedida == rb.unidadMedida &&
-            fechasA.isNotEmpty() && fechasA == fechasB &&
-            fechasA.distinct().size == fechasA.size &&
-            fechasB.distinct().size == fechasB.size
+        val iguales = compatibilidad.comparable
+        val titulo = findViewById<TextView>(R.id.compararCompatTitulo)
+        titulo.text = if (iguales) "Escenarios comparables" else "Comparación no equivalente"
+        titulo.setTextColor(if (iguales) verde else naranja)
+        poner(
+            R.id.compararNota,
+            if (iguales) {
+                "Las condiciones coinciden. Las diferencias muestran B respecto al escenario base A."
+            } else {
+                "Hay condiciones distintas. Revisa la compatibilidad; se muestran los totales por separado y no se calculan diferencias ni porcentajes."
+            }
+        )
+
+        criterio(R.id.compararCompatMoneda, "Moneda", ra.moneda, rb.moneda, compatibilidad.moneda)
+        criterio(R.id.compararCompatUnidad, "Unidad", ra.unidadMedida, rb.unidadMedida, compatibilidad.unidad)
+        criterio(R.id.compararCompatTipo, "Periodicidad", a.tipoPeriodo, b.tipoPeriodo, compatibilidad.tipoPeriodo)
+        criterio(R.id.compararCompatHorizonte, "Horizonte", "${fechasA.size} períodos", "${fechasB.size} períodos", compatibilidad.horizonte)
+        criterio(R.id.compararCompatFechas, "Fechas de los períodos", "Coinciden", "", compatibilidad.fechas, mostrarValores = false)
+
+        val detalleFechas = findViewById<TextView>(R.id.compararFechasDetalle)
+        detalleFechas.visibility = if (compatibilidad.fechas) View.GONE else View.VISIBLE
+        detalleFechas.text = "A: ${listaFechas(fechasA)}\nB: ${listaFechas(fechasB)}"
 
         val diferencia = findViewById<View>(R.id.compararPanelDiferencia)
         val grafico = findViewById<View>(R.id.compararPanelGrafico)
@@ -284,7 +316,13 @@ class CompararEscenariosActivity : AppCompatActivity() {
 
         if (iguales) {
             val delta = ventasB.subtract(ventasA)
-            poner(R.id.compararDiferencia, signo(delta) + dinero(delta, ra.moneda))
+            val importe = findViewById<TextView>(R.id.compararDiferencia)
+            importe.text = signo(delta) + dinero(delta, ra.moneda)
+            importe.setTextColor(when {
+                delta.signum() > 0 -> verde
+                delta.signum() < 0 -> naranja
+                else -> Color.WHITE
+            })
             poner(
                 R.id.compararVariacion,
                 if (ventasA.signum() > 0) {
@@ -295,22 +333,78 @@ class CompararEscenariosActivity : AppCompatActivity() {
                     "Variación porcentual no disponible: la base A no es positiva."
                 }
             )
-            poner(
-                R.id.compararNota,
-                "Mismos períodos, moneda y unidad de medida. Se compara B respecto a A."
-            )
+            val conclusion = when {
+                delta.signum() > 0 -> "B proyecta ${dinero(delta.abs(), ra.moneda)} más en ventas brutas que A."
+                delta.signum() < 0 -> "B proyecta ${dinero(delta.abs(), ra.moneda)} menos en ventas brutas que A."
+                else -> "Ambos escenarios proyectan el mismo importe de ventas brutas."
+            }
+            poner(R.id.compararConclusion, "$conclusion No indica cuál tendrá mayor utilidad.")
             dibujarPeriodos(ra, rb, fechasA)
         } else {
-            poner(
-                R.id.compararNota,
-                "Los escenarios no cubren exactamente los mismos períodos, tipo de período, moneda o unidad de medida. Se muestran sus totales por separado, sin calcular diferencias ni porcentajes que podrían resultar engañosos."
-            )
             findViewById<LinearLayout>(R.id.compararListaBarras).removeAllViews()
         }
 
         estado.visibility = View.GONE
         resultados.visibility = View.VISIBLE
+        val scroll = findViewById<ScrollView>(R.id.compararScroll)
+        scroll.post {
+            if (!isFinishing && !isDestroyed && resultados.visibility == View.VISIBLE) {
+                scroll.smoothScrollTo(0, resultados.top)
+            }
+        }
     }
+
+    private fun adaptarTarjetas() {
+        val tarjetas = findViewById<LinearLayout>(R.id.compararTarjetas)
+        val configuracion = resources.configuration
+        // En pantallas pequeñas o con texto ampliado, priorizar lectura sin recortes.
+        if (configuracion.screenWidthDp >= 360 &&
+            configuracion.screenWidthDp / configuracion.fontScale >= 360 &&
+            configuracion.fontScale <= 1.2f
+        ) return
+        tarjetas.orientation = LinearLayout.VERTICAL
+        findViewById<TextView>(R.id.compararNombreA).minLines = 1
+        findViewById<TextView>(R.id.compararNombreB).minLines = 1
+        for (i in 0 until tarjetas.childCount) {
+            val tarjeta = tarjetas.getChildAt(i)
+            val params = tarjeta.layoutParams as LinearLayout.LayoutParams
+            params.width = LinearLayout.LayoutParams.MATCH_PARENT
+            params.weight = 0f
+            params.marginStart = 0
+            params.marginEnd = 0
+            params.bottomMargin = if (i == 0) dp(8) else 0
+            tarjeta.layoutParams = params
+        }
+    }
+
+    private fun criterio(
+        id: Int,
+        etiqueta: String,
+        valorA: String,
+        valorB: String,
+        coincide: Boolean,
+        mostrarValores: Boolean = true
+    ) {
+        val vista = findViewById<TextView>(id)
+        vista.setTextColor(if (coincide) verde else naranja)
+        vista.text = if (coincide) {
+            if (mostrarValores) "$etiqueta: coincide ($valorA)" else "$etiqueta: coinciden"
+        } else {
+            if (mostrarValores) "$etiqueta: no coincide (A: $valorA · B: $valorB)"
+            else "$etiqueta: no coinciden o no son válidas"
+        }
+    }
+
+    private fun rangoFechas(fechas: List<String>): String {
+        val primera = fechas.firstOrNull() ?: return "Sin períodos"
+        val ultima = fechas.last()
+        return if (primera == ultima) fechaLegible(primera)
+        else "${fechaLegible(primera)}\n→ ${fechaLegible(ultima)}"
+    }
+
+    private fun listaFechas(fechas: List<String>): String =
+        fechas.joinToString(", ") { if (it.isBlank()) "sin fecha" else fechaLegible(it) }
+            .ifBlank { "sin períodos" }
 
     private fun dibujarPeriodos(ra: ResumenCalculo, rb: ResumenCalculo, fechas: List<String>) {
         val contenedor = findViewById<LinearLayout>(R.id.compararListaBarras)
@@ -359,6 +453,9 @@ class CompararEscenariosActivity : AppCompatActivity() {
         if (!mostrarBarra) return
 
         val barra = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            progressDrawable = androidx.core.content.ContextCompat.getDrawable(
+                this@CompararEscenariosActivity, R.drawable.sb_progress_track
+            )
             max = 1000
             progress = if (maximo.signum() > 0) {
                 valor.multiply(BigDecimal(1000))
@@ -366,7 +463,7 @@ class CompararEscenariosActivity : AppCompatActivity() {
                     .toInt().coerceIn(0, 1000)
             } else 0
             progressTintList = ColorStateList.valueOf(color)
-            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#39424E"))
+            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#344352"))
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         contenedor.addView(barra, LinearLayout.LayoutParams(-1, dp(12)))

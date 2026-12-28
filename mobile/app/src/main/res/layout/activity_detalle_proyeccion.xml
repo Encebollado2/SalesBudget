@@ -1,609 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/detalleRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#13171D"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/detalleVolver"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="‹ Atrás"
-            android:textAllCaps="false"
-            android:textColor="#FF984F"
-            android:letterSpacing="0" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:text="Detalle de proyección"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
-            android:textStyle="bold" />
-
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/detalleRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/sb_screen_background" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/detalleVolver" style="@style/Widget.SalesBudget.Button.Text" android:layout_width="wrap_content" android:layout_height="48dp" android:text="‹ Atrás" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:text="Detalle de proyección" android:textColor="@color/sb_text" android:textSize="19sp" android:textStyle="bold" />
     </LinearLayout>
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="20dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/detalleEscenario"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:textColor="#AEB7C3"
-                android:textSize="15sp" />
-
-            <ProgressBar
-                android:id="@+id/detalleProgreso"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_gravity="center"
-                android:layout_marginTop="24dp"
-                android:indeterminateTint="#FF984F"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/detalleEstado"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center"
-                android:textColor="#AEB7C3"
-                android:textSize="15sp"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/detalleReintentar"
-                style="@style/Widget.MaterialComponents.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:minHeight="48dp"
-                android:text="Volver a intentar"
-                android:textAllCaps="false"
-                android:textColor="#13171D"
-                android:visibility="gone"
-                app:backgroundTint="#FF984F"
-                app:cornerRadius="14dp" />
-
-            <LinearLayout
-                android:id="@+id/detalleContenido"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/detalleCalculo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:textColor="#FFFFFF"
-                        android:textSize="24sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/detalleVigencia"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="#FF984F"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:fillViewport="true" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="20dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/detalleEscenario" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:textColor="@color/sb_muted" android:textSize="15sp" />
+            <ProgressBar android:id="@+id/detalleProgreso" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:layout_marginTop="24dp" android:indeterminateTint="@color/sb_accent" android:visibility="gone" />
+            <TextView android:id="@+id/detalleEstado" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:textColor="@color/sb_muted" android:textSize="15sp" android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/detalleReintentar" style="@style/Widget.SalesBudget.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Volver a intentar" android:visibility="gone" android:minHeight="52dp" />
+            <LinearLayout android:id="@+id/detalleContenido" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView android:id="@+id/detalleCalculo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/sb_text" android:textSize="24sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/detalleVigencia" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/sb_accent" android:textSize="13sp" android:textStyle="bold" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/detalleNotaVigencia"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:layout_marginBottom="16dp"
-                    android:textColor="#AEB7C3"
-                    android:textSize="13sp" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:cardBackgroundColor="#FF984F"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="20dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Ventas brutas proyectadas"
-                            android:textColor="#402519"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:id="@+id/detalleVentas"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:textColor="#13171D"
-                            android:textSize="28sp"
-                            android:textStyle="bold" />
+                <TextView android:id="@+id/detalleNotaVigencia" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:layout_marginBottom="16dp" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/sb_accent" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="0dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp" android:background="@drawable/sb_hero_background">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ventas brutas proyectadas" android:textColor="@color/sb_on_accent" android:textSize="14sp" />
+                        <TextView android:id="@+id/detalleVentas" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/sb_on_accent" android:textSize="29sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        app:cardBackgroundColor="#20262F"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="0dp"
-                        app:strokeWidth="0dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="14dp">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Unidades"
-                                android:textColor="#AEB7C3"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:id="@+id/detalleUnidades"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="#FFFFFF"
-                                android:textSize="25sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/detalleUnidadMedida"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="#FF984F"
-                                android:textSize="13sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
+                    <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" app:cardBackgroundColor="@color/sb_surface" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/sb_border">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Unidades" android:textColor="@color/sb_muted" android:textSize="14sp" />
+                            <TextView android:id="@+id/detalleUnidades" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/sb_text" android:textSize="25sp" android:textStyle="bold" />
+                            <TextView android:id="@+id/detalleUnidadMedida" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/sb_accent" android:textSize="13sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        app:cardBackgroundColor="#20262F"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="0dp"
-                        app:strokeWidth="0dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="14dp">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Horizonte"
-                                android:textColor="#AEB7C3"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:id="@+id/detalleCantidadPeriodos"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="#FFFFFF"
-                                android:textSize="25sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Períodos"
-                                android:textColor="#FF984F"
-                                android:textSize="13sp" />
+                    <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="6dp" android:layout_weight="1" app:cardBackgroundColor="@color/sb_surface" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/sb_border">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Horizonte" android:textColor="@color/sb_muted" android:textSize="14sp" />
+                            <TextView android:id="@+id/detalleCantidadPeriodos" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/sb_text" android:textSize="25sp" android:textStyle="bold" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Períodos" android:textColor="@color/sb_accent" android:textSize="13sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    app:cardBackgroundColor="#20262F"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Tendencia de ventas"
-                            android:textColor="#FFFFFF"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="Toca un punto para consultar su importe."
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <com.salesbudget.mobile.main.GraficoVentasView
-                            android:id="@+id/detalleGraficoVentas"
-                            android:layout_width="match_parent"
-                            android:layout_height="215dp"
-                            android:layout_marginTop="12dp" />
-
-                        <TextView
-                            android:id="@+id/detalleFechaSeleccionada"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/detalleImporteSeleccionado"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:textColor="#FF984F"
-                            android:textSize="22sp"
-                            android:textStyle="bold"
-                            android:accessibilityLiveRegion="polite" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/detalleAnterior"
-                                style="@style/Widget.MaterialComponents.Button.TextButton"
-                                android:layout_width="0dp"
-                                android:layout_height="48dp"
-                                android:layout_weight="1"
-                                android:text="Anterior"
-                                android:textAllCaps="false"
-                                android:textColor="#FF984F" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/detalleSiguiente"
-                                style="@style/Widget.MaterialComponents.Button.TextButton"
-                                android:layout_width="0dp"
-                                android:layout_height="48dp"
-                                android:layout_weight="1"
-                                android:text="Siguiente"
-                                android:textAllCaps="false"
-                                android:textColor="#FF984F" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:cardBackgroundColor="@color/sb_surface" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/sb_border">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tendencia de ventas" android:textColor="@color/sb_text" android:textSize="19sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Toca un punto para consultar su importe." android:textColor="@color/sb_muted" android:textSize="13sp" />
+                        <com.salesbudget.mobile.main.GraficoVentasView android:id="@+id/detalleGraficoVentas" android:layout_width="match_parent" android:layout_height="215dp" android:layout_marginTop="12dp" />
+                        <TextView android:id="@+id/detalleFechaSeleccionada" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                        <TextView android:id="@+id/detalleImporteSeleccionado" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="@color/sb_accent" android:textSize="22sp" android:textStyle="bold" android:accessibilityLiveRegion="polite" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/detalleAnterior" style="@style/Widget.SalesBudget.Button.Text" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="Anterior" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/detalleSiguiente" style="@style/Widget.SalesBudget.Button.Text" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="Siguiente" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    app:cardBackgroundColor="#20262F"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Análisis automático"
-                            android:textColor="#FFFFFF"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/analisisTendencia"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:textColor="#78D9AF"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/analisisVariacion"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textColor="#FFFFFF"
-                            android:textSize="30sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Variación del primer al último período"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/analisisRango"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginTop="14dp"
-                            android:layout_marginBottom="14dp"
-                            android:background="#39424E"
-                            android:importantForAccessibility="no" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Promedio por período"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/analisisPromedio"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:textColor="#FFFFFF"
-                            android:textSize="20sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:text="Mayor venta proyectada"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/analisisMaximo"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:textColor="#78D9AF"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:text="Menor venta proyectada"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/analisisMinimo"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:textColor="#FF984F"
-                            android:textSize="16sp" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginTop="14dp"
-                            android:layout_marginBottom="14dp"
-                            android:background="#39424E"
-                            android:importantForAccessibility="no" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Mayor participación"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/analisisLinea"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textColor="#FFFFFF"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/analisisConcentracion"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            app:cardBackgroundColor="#302922"
-                            app:cardCornerRadius="12dp"
-                            app:cardElevation="0dp"
-                            app:strokeWidth="0dp">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:padding="13dp">
-
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="Qué revisar"
-                                    android:textColor="#FF984F"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/analisisRecomendacion"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="5dp"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="14sp" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:cardBackgroundColor="@color/sb_surface" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/sb_border">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Análisis automático" android:textColor="@color/sb_text" android:textSize="19sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/analisisTendencia" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:textColor="@color/sb_green" android:textSize="14sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/analisisVariacion" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/sb_text" android:textSize="30sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Variación del primer al último período" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                        <TextView android:id="@+id/analisisRango" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:layout_marginBottom="14dp" android:background="@color/sb_border" android:importantForAccessibility="no" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Promedio por período" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                        <TextView android:id="@+id/analisisPromedio" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/sb_text" android:textSize="20sp" android:textStyle="bold" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sb_tile_background" android:layout_marginEnd="5dp">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:text="Mayor venta proyectada" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                                <TextView android:id="@+id/analisisMaximo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/sb_green" android:textSize="15sp" />
+                            </LinearLayout>
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sb_tile_background" android:layout_marginStart="5dp">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:text="Menor venta proyectada" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                                <TextView android:id="@+id/analisisMinimo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/sb_accent" android:textSize="15sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:layout_marginBottom="14dp" android:background="@color/sb_border" android:importantForAccessibility="no" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Mayor participación" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                        <TextView android:id="@+id/analisisLinea" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/sb_text" android:textSize="16sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/analisisConcentracion" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" app:cardBackgroundColor="#392D22" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/sb_border">
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="13dp">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Qué revisar" android:textColor="@color/sb_accent" android:textSize="14sp" android:textStyle="bold" />
+                                <TextView android:id="@+id/analisisRecomendacion" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/sb_text" android:textSize="14sp" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:text="Indicadores descriptivos de la proyección, no de ventas reales ni de precisión del modelo."
-                            android:textColor="#AEB7C3"
-                            android:textSize="12sp" />
-
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Indicadores descriptivos de la proyección, no de ventas reales ni de precisión del modelo." android:textColor="@color/sb_muted" android:textSize="13sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    app:cardBackgroundColor="#20262F"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Participación por producto"
-                            android:textColor="#FFFFFF"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/detalleNotaParticipacion"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textColor="#AEB7C3"
-                            android:textSize="13sp" />
-
-                        <com.salesbudget.mobile.main.GraficoParticipacionView
-                            android:id="@+id/detalleGraficoParticipacion"
-                            android:layout_width="match_parent"
-                            android:layout_height="196dp"
-                            android:layout_marginTop="8dp" />
-
-                        <LinearLayout
-                            android:id="@+id/detalleListaParticipacion"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:cardBackgroundColor="@color/sb_surface" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/sb_border">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Participación por producto" android:textColor="@color/sb_text" android:textSize="19sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/detalleNotaParticipacion" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/sb_muted" android:textSize="13sp" />
+                        <com.salesbudget.mobile.main.GraficoParticipacionView android:id="@+id/detalleGraficoParticipacion" android:layout_width="match_parent" android:layout_height="196dp" android:layout_marginTop="8dp" />
+                        <LinearLayout android:id="@+id/detalleListaParticipacion" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    app:cardBackgroundColor="#20262F"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="Ventas por período"
-                            android:textColor="#FFFFFF"
-                            android:textSize="19sp"
-                            android:textStyle="bold" />
-
-                        <LinearLayout
-                            android:id="@+id/detalleListaPeriodos"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="vertical" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" app:cardBackgroundColor="@color/sb_surface" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/sb_border">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Ventas por período" android:textColor="@color/sb_text" android:textSize="19sp" android:textStyle="bold" />
+                        <LinearLayout android:id="@+id/detalleListaPeriodos" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

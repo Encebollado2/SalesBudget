@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identidad visual oscura de SalesBudget. -->
+    <color name="sb_background">#11161D</color>
+    <color name="sb_surface">#1B2530</color>
+    <color name="sb_raised">#25313E</color>
+    <color name="sb_border">#344352</color>
+    <color name="sb_text">#F6F8FB</color>
+    <color name="sb_muted">#B4C1CF</color>
+    <color name="sb_accent">#FFA257</color>
+    <color name="sb_on_accent">#20160E</color>
+    <color name="sb_green">#80DFB0</color>
+    <color name="sb_blue">#99BBFF</color>
+    <color name="sb_error">#FFB4AB</color>
+
+    <style name="Theme.SalesBudget.Visual" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/sb_accent</item>
+        <item name="colorPrimaryVariant">@color/sb_background</item>
+        <item name="colorOnPrimary">@color/sb_on_accent</item>
+        <item name="colorSecondary">@color/sb_blue</item>
+        <item name="colorOnSecondary">@color/sb_background</item>
+        <item name="colorSurface">@color/sb_surface</item>
+        <item name="colorOnSurface">@color/sb_text</item>
+        <item name="colorOnBackground">@color/sb_text</item>
+        <item name="colorError">@color/sb_error</item>
+        <item name="colorControlActivated">@color/sb_accent</item>
+        <item name="android:colorBackground">@color/sb_background</item>
+        <item name="android:windowBackground">@color/sb_background</item>
+        <item name="android:statusBarColor">@color/sb_background</item>
+        <item name="android:navigationBarColor">@color/sb_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColorPrimary">@color/sb_text</item>
+        <item name="android:textColorSecondary">@color/sb_muted</item>
+        <item name="android:colorAccent">@color/sb_accent</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.SalesBudget.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.SalesBudget.AppCompatDialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.SalesBudget.PlatformDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.SalesBudget.Dialog"
+        parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+
+        <item name="colorSurface">@color/sb_surface</item>
+        <item name="colorOnSurface">@color/sb_text</item>
+        <item name="colorPrimary">@color/sb_accent</item>
+        <item name="colorAccent">@color/sb_accent</item>
+
+        <item name="android:textColorPrimary">@color/sb_text</item>
+        <item name="android:textColorSecondary">@color/sb_muted</item>
+
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.SalesBudget.Dialog</item>
+
+        <item name="android:backgroundDimAmount">0.72</item>
+
+    </style>
+
+    <style name="ThemeOverlay.SalesBudget.AppCompatDialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/sb_dialog_surface</item>
+        <item name="android:textColorPrimary">@color/sb_text</item>
+        <item name="android:textColorSecondary">@color/sb_muted</item>
+        <item name="colorAccent">@color/sb_accent</item>
+        <item name="android:backgroundDimAmount">0.72</item>
+    </style>
+
+    <style name="ThemeOverlay.SalesBudget.PlatformDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/sb_dialog_surface</item>
+        <item name="android:textColorPrimary">@color/sb_text</item>
+        <item name="android:textColorSecondary">@color/sb_muted</item>
+        <item name="android:colorAccent">@color/sb_accent</item>
+        <item name="android:backgroundDimAmount">0.72</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.SalesBudget.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">26dp</item>
+    </style>
+
+    <style name="TextAppearance.SalesBudget.DialogTitle" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="android:textColor">@color/sb_text</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.SalesBudget.DialogBody" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textColor">@color/sb_muted</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Widget.SalesBudget.DialogPositive" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/sb_accent</item>
+        <item name="android:textColor">@color/sb_on_accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">88dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="Widget.SalesBudget.DialogNegative" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textColor">@color/sb_muted</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="Widget.SalesBudget.Button.Primary" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/sb_button_fill</item>
+        <item name="android:textColor">@color/sb_button_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="cornerRadius">15dp</item>
+    </style>
+
+    <style name="Widget.SalesBudget.Button.Outline" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:textColor">@color/sb_button_outline_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="strokeColor">@color/sb_field_stroke</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="Widget.SalesBudget.Button.Text" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textColor">@color/sb_button_accent_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="TextAppearance.SalesBudget.Nav" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+</resources>

@@ -30,9 +30,9 @@ class GraficoVentasView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val naranja = Color.parseColor("#FF984F")
-    private val gris = Color.parseColor("#AEB7C3")
-    private val rejilla = Color.parseColor("#39424E")
+    private val naranja = Color.parseColor("#FFA257")
+    private val gris = Color.parseColor("#B4C1CF")
+    private val rejilla = Color.parseColor("#344352")
     private var datos = emptyList<Double>()
     private var etiquetas = emptyList<String>()
     private var seleccionado = 0
@@ -139,7 +139,7 @@ class GraficoVentasView @JvmOverloads constructor(
             }
             paint.shader = LinearGradient(
                 0f, plot.top, 0f, plot.bottom,
-                Color.parseColor("#55FF984F"), Color.parseColor("#08FF984F"),
+                Color.parseColor("#55FFA257"), Color.parseColor("#08FFA257"),
                 Shader.TileMode.CLAMP
             )
             paint.style = Paint.Style.FILL
@@ -164,10 +164,10 @@ class GraficoVentasView @JvmOverloads constructor(
         val sx = x(indice)
         val sy = y(datos[indice])
 
-        paint.color = Color.parseColor("#88FF984F")
+        paint.color = Color.parseColor("#88FFA257")
         paint.strokeWidth = dp(1f)
         canvas.drawLine(sx, plot.top, sx, plot.bottom, paint)
-        paint.color = Color.parseColor("#20262F")
+        paint.color = Color.parseColor("#1B2530")
         canvas.drawCircle(sx, sy, dp(7f), paint)
         paint.color = naranja
         paint.style = Paint.Style.STROKE
@@ -229,9 +229,9 @@ class GraficoParticipacionView @JvmOverloads constructor(
 
     companion object {
         private val COLORES = intArrayOf(
-            Color.parseColor("#FF984F"),
-            Color.parseColor("#78D9AF"),
-            Color.parseColor("#8DB4FF"),
+            Color.parseColor("#FFA257"),
+            Color.parseColor("#80DFB0"),
+            Color.parseColor("#99BBFF"),
             Color.parseColor("#D8A7F4"),
             Color.parseColor("#F6D17A"),
             Color.parseColor("#9EB4BF")
@@ -283,7 +283,7 @@ class GraficoParticipacionView @JvmOverloads constructor(
         paint.textSize = sp(25f)
         paint.textAlign = Paint.Align.CENTER
         canvas.drawText("100%", cx, cy + dp(4f), paint)
-        paint.color = Color.parseColor("#AEB7C3")
+        paint.color = Color.parseColor("#B4C1CF")
         paint.textSize = sp(12f)
         canvas.drawText("Ventas por línea", cx, cy + dp(23f), paint)
     }

@@ -49,9 +49,9 @@ class DetalleProyeccionActivity : AppCompatActivity() {
     private lateinit var grafico: GraficoVentasView
     private lateinit var anillo: GraficoParticipacionView
 
-    private val naranja = Color.parseColor("#FF984F")
-    private val gris = Color.parseColor("#AEB7C3")
-    private val verde = Color.parseColor("#78D9AF")
+    private val naranja = Color.parseColor("#FFA257")
+    private val gris = Color.parseColor("#B4C1CF")
+    private val verde = Color.parseColor("#80DFB0")
     private var cargando = false
     private var calculoId = -1
     private var moneda = "USD"
@@ -180,6 +180,11 @@ class DetalleProyeccionActivity : AppCompatActivity() {
         val vigencia = findViewById<TextView>(R.id.detalleVigencia)
         vigencia.text = if (resumen.vigente) "Vigente" else "Desactualizado"
         vigencia.setTextColor(if (resumen.vigente) verde else naranja)
+        vigencia.setPadding(dp(10), dp(6), dp(10), dp(6))
+        vigencia.background = GradientDrawable().apply {
+            setColor(Color.parseColor(if (resumen.vigente) "#203C34" else "#443323"))
+            cornerRadius = dp(12).toFloat()
+        }
 
         poner(
             R.id.detalleNotaVigencia,
@@ -338,7 +343,7 @@ class DetalleProyeccionActivity : AppCompatActivity() {
             fila.setTextColor(if (activa) naranja else Color.WHITE)
             fila.isSelected = activa
             fila.background = GradientDrawable().apply {
-                setColor(Color.parseColor(if (activa) "#39302A" else "#252C35"))
+                setColor(Color.parseColor(if (activa) "#413325" else "#25313E"))
                 cornerRadius = dp(10).toFloat()
             }
         }
@@ -420,12 +425,15 @@ class DetalleProyeccionActivity : AppCompatActivity() {
                 val barra = ProgressBar(
                     this, null, android.R.attr.progressBarStyleHorizontal
                 ).apply {
+                    progressDrawable = androidx.core.content.ContextCompat.getDrawable(
+                        this@DetalleProyeccionActivity, R.drawable.sb_progress_track
+                    )
                     max = 1000
                     progress = linea.ventas.multiply(BigDecimal(1000))
                         .divide(total, 0, RoundingMode.HALF_UP)
                         .toInt().coerceIn(0, 1000)
                     progressTintList = ColorStateList.valueOf(GraficoParticipacionView.colorDe(i))
-                    progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#39424E"))
+                    progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#344352"))
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 fila.addView(barra, LinearLayout.LayoutParams(-1, dp(9)))

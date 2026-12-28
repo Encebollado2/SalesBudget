@@ -8,7 +8,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -101,7 +101,7 @@ class DashboardActivity : AppCompatActivity() {
                 it.nombre
             }.toTypedArray()
 
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_SalesBudget_Dialog)
                 .setTitle("Seleccionar empresa")
                 .setItems(nombres) { _, posicion ->
 
@@ -118,7 +118,7 @@ class DashboardActivity : AppCompatActivity() {
                 it.nombre
             }.toTypedArray()
 
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_SalesBudget_Dialog)
                 .setTitle("Seleccionar escenario")
                 .setItems(nombres) { _, posicion ->
 
@@ -138,11 +138,12 @@ class DashboardActivity : AppCompatActivity() {
 
         btnSalir.setOnClickListener {
 
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_SalesBudget_Dialog)
+                .setIcon(R.drawable.sb_ic_logout)
                 .setTitle("Cerrar sesión")
-                .setMessage("¿Deseas salir de SalesBudget?")
+                .setMessage("¿Deseas salir de SalesBudget? Deberás iniciar sesión para volver a consultar tus presupuestos.")
                 .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Salir") { _, _ ->
+                .setPositiveButton("Cerrar sesión") { _, _ ->
 
                     ejecutar(mostrarErrorEnDialogo = true) {
                         cerrarSesion()
@@ -197,8 +198,8 @@ class DashboardActivity : AppCompatActivity() {
                 intArrayOf()
             ),
             intArrayOf(
-                Color.parseColor("#FF984F"),
-                Color.parseColor("#AEB7C3")
+                Color.parseColor("#FFA257"),
+                Color.parseColor("#B4C1CF")
             )
         )
 
@@ -330,7 +331,7 @@ class DashboardActivity : AppCompatActivity() {
         val nav = findViewById<BottomNavigationView>(R.id.navInferior)
 
         if (secundario || nav.selectedItemId != R.id.nav_inicio) {
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_SalesBudget_Dialog)
                 .setTitle("SalesBudget")
                 .setMessage(mensaje)
                 .setPositiveButton("Aceptar", null)
@@ -595,7 +596,7 @@ class DashboardActivity : AppCompatActivity() {
 
                 textSize = 13f
 
-                setTextColor(Color.parseColor("#AEB7C3"))
+                setTextColor(Color.parseColor("#B4C1CF"))
 
                 layoutParams = LinearLayout.LayoutParams(
                     0,
@@ -624,6 +625,9 @@ class DashboardActivity : AppCompatActivity() {
                 android.R.attr.progressBarStyleHorizontal
             ).apply {
 
+                progressDrawable = androidx.core.content.ContextCompat.getDrawable(
+                    this@DashboardActivity, R.drawable.sb_progress_track
+                )
                 max = 1000
 
                 progress = if (maximo.signum() > 0) {
@@ -638,12 +642,12 @@ class DashboardActivity : AppCompatActivity() {
                 }
 
                 progressTintList = ColorStateList.valueOf(
-                    Color.parseColor("#FF984F")
+                    Color.parseColor("#FFA257")
                 )
 
                 progressBackgroundTintList =
                     ColorStateList.valueOf(
-                        Color.parseColor("#39424E")
+                        Color.parseColor("#344352")
                     )
 
                 layoutParams = LinearLayout.LayoutParams(
@@ -690,8 +694,9 @@ class DashboardActivity : AppCompatActivity() {
                 orientation = LinearLayout.VERTICAL
 
                 background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#20262F"))
-                    cornerRadius = dp(18).toFloat()
+                    setColor(Color.parseColor("#1B2530"))
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), Color.parseColor("#344352"))
                 }
 
                 setPadding(dp(18), dp(18), dp(18), dp(18))
@@ -707,16 +712,31 @@ class DashboardActivity : AppCompatActivity() {
             val titulo = TextView(this).apply {
                 text = "Cálculo #${calculo.id}"
                 textSize = 20f
-                setTextColor(Color.WHITE)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(Color.parseColor("#F6F8FB"))
             }
 
             val vigencia = TextView(this).apply {
                 text = if (calculo.vigente) "Vigente" else "Desactualizado"
                 setTextColor(
                     Color.parseColor(
-                        if (calculo.vigente) "#77D6A3" else "#FFB46F"
+                        if (calculo.vigente) "#80DFB0" else "#FFC07E"
                     )
                 )
+                textSize = 12f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor(if (calculo.vigente) "#203C34" else "#443323"))
+                    cornerRadius = dp(12).toFloat()
+                }
+            }
+
+            val cabecera = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                addView(titulo, LinearLayout.LayoutParams(0, -2, 1f))
+                addView(vigencia, LinearLayout.LayoutParams(-2, -2))
             }
 
             val detalle = TextView(this).apply {
@@ -725,19 +745,21 @@ class DashboardActivity : AppCompatActivity() {
                     (empresaActual?.unidadMedida ?: "unidades")
 
                 textSize = 14f
-                setTextColor(Color.parseColor("#AEB7C3"))
+                setTextColor(Color.parseColor("#B4C1CF"))
                 setPadding(0, dp(12), 0, dp(12))
             }
 
             val boton = MaterialButton(this).apply {
                 text = "Ver detalle"
                 setAllCaps(false)
-                setTextColor(Color.parseColor("#13171D"))
+                setTextColor(Color.parseColor("#11161D"))
 
                 backgroundTintList = ColorStateList.valueOf(
-                    Color.parseColor("#FF984F")
+                    Color.parseColor("#FFA257")
                 )
-                cornerRadius = dp(12)
+                cornerRadius = dp(15)
+                minHeight = dp(50)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
 
                 setOnClickListener {
                     if (!ocupado) {
@@ -753,8 +775,7 @@ class DashboardActivity : AppCompatActivity() {
                 }
             }
 
-            tarjeta.addView(titulo)
-            tarjeta.addView(vigencia)
+            tarjeta.addView(cabecera)
             tarjeta.addView(detalle)
             tarjeta.addView(boton)
             lista.addView(tarjeta)

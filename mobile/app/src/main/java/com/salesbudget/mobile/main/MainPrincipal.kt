@@ -1,5 +1,6 @@
 package com.salesbudget.mobile.main
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
@@ -159,7 +160,7 @@ class MainPrincipal : AppCompatActivity() {
 
     private fun mostrarError(mensaje: String) {
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("SalesBudget")
             .setMessage(mensaje)
             .setPositiveButton("Aceptar", null)
