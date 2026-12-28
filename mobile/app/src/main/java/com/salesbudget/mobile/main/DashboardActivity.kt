@@ -21,6 +21,7 @@ import com.salesbudget.mobile.data.*
 import com.salesbudget.mobile.services.RetrofitInstance
 import com.salesbudget.mobile.services.RetrofitService
 import com.salesbudget.mobile.services.Sesion
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import retrofit2.Response
 import java.io.IOException
@@ -29,8 +30,12 @@ import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import android.graphics.drawable.GradientDrawable
 
 class DashboardActivity : AppCompatActivity() {
+
+    private var calculosActuales = emptyList<CalculoGuardado>()
 
     private lateinit var api: RetrofitService
 
@@ -139,19 +144,94 @@ class DashboardActivity : AppCompatActivity() {
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Salir") { _, _ ->
 
-                    ejecutar {
+                    ejecutar(mostrarErrorEnDialogo = true) {
                         cerrarSesion()
                     }
                 }
                 .show()
-        }
 
+        }
+        configurarNavegacion()
         ejecutar {
             cargarEmpresas()
         }
     }
 
-    private fun ejecutar(accion: suspend () -> Unit) {
+    private fun configurarNavegacion() {
+
+        val nav = findViewById<BottomNavigationView>(
+            R.id.navInferior
+        )
+
+        val inicio = findViewById<View>(
+            R.id.scrollInicio
+        )
+
+        val proyecciones = findViewById<View>(
+            R.id.scrollProyecciones
+        )
+
+        val perfil = findViewById<View>(
+            R.id.scrollPerfil
+        )
+
+        val colores = ColorStateList(
+            arrayOf(
+                intArrayOf(android.R.attr.state_checked),
+                intArrayOf()
+            ),
+            intArrayOf(
+                Color.parseColor("#FF984F"),
+                Color.parseColor("#AEB7C3")
+            )
+        )
+
+        nav.itemIconTintList = colores
+        nav.itemTextColor = colores
+
+        findViewById<TextView>(R.id.txtPerfilUsuario).text =
+            Sesion.usuario?.username ?: ""
+
+        findViewById<TextView>(R.id.txtPerfilRol).text =
+            Sesion.usuario?.roles
+                ?.joinToString(", ")
+                ?.ifEmpty { "Acceso autenticado" }
+                ?: "Acceso autenticado"
+
+        findViewById<MaterialButton>(
+            R.id.btnSalirPerfil
+        ).setOnClickListener {
+            btnSalir.performClick()
+        }
+
+        nav.setOnItemSelectedListener { item ->
+
+            inicio.visibility =
+                if (item.itemId == R.id.nav_inicio)
+                    View.VISIBLE else View.GONE
+
+            proyecciones.visibility =
+                if (item.itemId == R.id.nav_proyecciones)
+                    View.VISIBLE else View.GONE
+
+            perfil.visibility =
+                if (item.itemId == R.id.nav_perfil)
+                    View.VISIBLE else View.GONE
+
+            if (item.itemId == R.id.nav_proyecciones) {
+                mostrarHistorial()
+            }
+
+            true
+        }
+
+        nav.selectedItemId = R.id.nav_inicio
+    }
+
+    private fun ejecutar(
+        mostrarErrorEnDialogo: Boolean = false,
+        accion: suspend () -> Unit
+    ) {
 
         if (ocupado) return
 
@@ -172,40 +252,73 @@ class DashboardActivity : AppCompatActivity() {
                 if (e.codigo == 401) {
                     volverLogin()
                 } else {
-                    estado.text = when (e.codigo) {
+                    val mensaje = when (e.codigo) {
                         403 -> "No tienes permiso para consultar estos datos."
                         404 -> "El recurso no está disponible."
+                        429 -> "Demasiadas solicitudes. Inténtalo más tarde."
                         else -> "No se pudo completar la consulta."
                     }
+                    informarError(mensaje, mostrarErrorEnDialogo)
                 }
 
             } catch (e: IOException) {
 
-                estado.text =
-                    "No se pudo conectar con el servidor."
+                informarError(
+                    "No se pudo conectar con el servidor.",
+                    mostrarErrorEnDialogo
+                )
 
             } catch (e: JsonParseException) {
 
-                estado.text =
-                    "El servidor devolvió datos no válidos."
+                informarError(
+                    "El servidor devolvió datos no válidos.",
+                    mostrarErrorEnDialogo
+                )
 
             } catch (e: NumberFormatException) {
 
-                estado.text =
-                    "Se recibió un importe no válido."
+                informarError(
+                    "Se recibió un importe no válido.",
+                    mostrarErrorEnDialogo
+                )
+
+            } catch (e: CancellationException) {
+
+                throw e
 
             } catch (e: IllegalStateException) {
 
-                estado.text =
-                    "No se pudo procesar la respuesta."
+                informarError(
+                    "No se pudo procesar la respuesta.",
+                    mostrarErrorEnDialogo
+                )
 
             } finally {
 
                 ocupado = false
-                progreso.visibility = View.GONE
 
-                actualizarControles()
+                if (!isFinishing && !isDestroyed) {
+                    progreso.visibility = View.GONE
+                    actualizarControles()
+                }
             }
+        }
+    }
+
+    private fun informarError(mensaje: String, secundario: Boolean) {
+
+        if (isFinishing || isDestroyed) return
+
+        if (!secundario) estado.text = mensaje
+
+        val nav = findViewById<BottomNavigationView>(R.id.navInferior)
+
+        if (secundario || nav.selectedItemId != R.id.nav_inicio) {
+            AlertDialog.Builder(this)
+                .setTitle("SalesBudget")
+                .setMessage(mensaje)
+                .setPositiveButton("Aceptar", null)
+                .show()
         }
     }
 
@@ -219,6 +332,11 @@ class DashboardActivity : AppCompatActivity() {
 
         btnActualizar.isEnabled = !ocupado
         btnSalir.isEnabled = !ocupado
+
+        findViewById<MaterialButton>(R.id.btnSalirPerfil).isEnabled =
+            !ocupado
+
+        mostrarHistorial()
     }
 
     private fun <T> extraer(
@@ -236,6 +354,7 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     private suspend fun cargarEmpresas() {
+        calculosActuales = emptyList()
 
         val empresaAnterior = empresaActual?.id
         val escenarioAnterior = escenarioActual?.id
@@ -281,6 +400,7 @@ class DashboardActivity : AppCompatActivity() {
         escenarioPreferido: Int? = null
     ) {
 
+        calculosActuales = emptyList()
         empresaActual = empresa
         escenarioActual = null
 
@@ -319,6 +439,7 @@ class DashboardActivity : AppCompatActivity() {
         escenario: Escenario
     ) {
 
+        calculosActuales = emptyList()
         escenarioActual = escenario
 
         btnEscenario.text = escenario.nombre
@@ -333,6 +454,8 @@ class DashboardActivity : AppCompatActivity() {
                 escenario.id
             )
         )
+
+        calculosActuales = calculos
 
         val vigente = calculos.firstOrNull {
             it.vigente
@@ -516,6 +639,154 @@ class DashboardActivity : AppCompatActivity() {
         }
     }
 
+    private fun mostrarHistorial() {
+
+        val lista = findViewById<LinearLayout>(R.id.listaHistorial)
+        val mensaje = findViewById<TextView>(R.id.txtEstadoHistorial)
+
+        findViewById<TextView>(R.id.txtEscenarioHistorial).text =
+            escenarioActual?.nombre
+                ?: empresaActual?.nombre
+                ?: "Selecciona una empresa y un escenario en Inicio"
+
+        lista.removeAllViews()
+
+        if (ocupado) {
+            mensaje.text = "Consultando información…"
+            return
+        }
+
+        if (calculosActuales.isEmpty()) {
+            mensaje.text = estado.text.toString().ifBlank {
+                "No hay cálculos disponibles."
+            }
+            return
+        }
+
+        mensaje.text = "${calculosActuales.size} cálculos guardados"
+
+        calculosActuales.forEach { calculo ->
+
+            val tarjeta = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#20262F"))
+                    cornerRadius = dp(18).toFloat()
+                }
+
+                setPadding(dp(18), dp(18), dp(18), dp(18))
+
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = dp(14)
+                }
+            }
+
+            val titulo = TextView(this).apply {
+                text = "Cálculo #${calculo.id}"
+                textSize = 20f
+                setTextColor(Color.WHITE)
+            }
+
+            val vigencia = TextView(this).apply {
+                text = if (calculo.vigente) "Vigente" else "Desactualizado"
+                setTextColor(
+                    Color.parseColor(
+                        if (calculo.vigente) "#77D6A3" else "#FFB46F"
+                    )
+                )
+            }
+
+            val detalle = TextView(this).apply {
+                text = "Fecha: ${fecha(calculo.fecha.substringBefore("T"))}" +
+                    "\nProyección: ${unidades(calculo.totalProyectado)} " +
+                    (empresaActual?.unidadMedida ?: "unidades")
+
+                textSize = 14f
+                setTextColor(Color.parseColor("#AEB7C3"))
+                setPadding(0, dp(12), 0, dp(12))
+            }
+
+            val boton = MaterialButton(this).apply {
+                text = "Ver resumen"
+                setAllCaps(false)
+                setTextColor(Color.parseColor("#13171D"))
+
+                backgroundTintList = ColorStateList.valueOf(
+                    Color.parseColor("#FF984F")
+                )
+                cornerRadius = dp(12)
+
+                setOnClickListener {
+                    ejecutar(mostrarErrorEnDialogo = true) {
+                        consultarCalculoGuardado(calculo.id)
+                    }
+                }
+            }
+
+            tarjeta.addView(titulo)
+            tarjeta.addView(vigencia)
+            tarjeta.addView(detalle)
+            tarjeta.addView(boton)
+            lista.addView(tarjeta)
+        }
+    }
+
+    private suspend fun consultarCalculoGuardado(calculoId: Int) {
+
+        val resumen = extraer(
+            api.obtenerResumen(autorizacion, calculoId)
+        )
+
+        val detalle = buildString {
+
+            append(
+                if (resumen.vigente) "Estado: Vigente"
+                else "Estado: Desactualizado"
+            )
+
+            append("\n\nVentas brutas:\n")
+            append(dinero(BigDecimal(resumen.totalVentasBrutas), resumen.moneda))
+
+            append("\n\nProyección: ")
+            append(unidades(resumen.totalUnidades))
+            append(" ${resumen.unidadMedida}")
+
+            if (resumen.periodos.isNotEmpty()) {
+                append("\n\nVentas por período:")
+                resumen.periodos.forEach { periodo ->
+                    append("\n${fecha(periodo.periodoInicio)}: ")
+                    append(dinero(BigDecimal(periodo.ventasBrutas), resumen.moneda))
+                }
+            }
+
+            if (resumen.lineas.isNotEmpty()) {
+                append("\n\nVentas por línea:")
+                resumen.lineas.forEach { linea ->
+                    append("\n${linea.nombre}: ")
+                    append(dinero(BigDecimal(linea.ventasBrutas), resumen.moneda))
+                }
+            }
+        }
+
+        if (!isFinishing && !isDestroyed) {
+            AlertDialog.Builder(this)
+                .setTitle("Cálculo #$calculoId")
+                .setMessage(detalle)
+                .setPositiveButton("Cerrar", null)
+                .show()
+        }
+    }
+
+    private fun unidades(valor: Number): String =
+        DecimalFormat(
+            "#,##0",
+            DecimalFormatSymbols(Locale("es", "ES"))
+        ).format(valor)
+
     private fun dinero(
         valor: BigDecimal,
         moneda: String
@@ -602,7 +873,9 @@ class DashboardActivity : AppCompatActivity() {
                 bottom + barras.bottom
             )
 
-            insets
+            WindowInsetsCompat.CONSUMED
         }
+
+        ViewCompat.requestApplyInsets(root)
     }
 }

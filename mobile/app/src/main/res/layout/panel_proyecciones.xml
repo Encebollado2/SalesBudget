@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/scrollProyecciones" android:background="#13171D" android:visibility="gone" android:fillViewport="true" android:clipToPadding="false" android:padding="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Proyecciones" android:textSize="28sp" android:textColor="#FFFFFF" android:textStyle="bold" android:layout_marginTop="6dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Historial de cálculos" android:textSize="16sp" android:textColor="#AEB7C3" android:layout_marginTop="6dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/txtEscenarioHistorial" android:text="Selecciona un escenario en Inicio" android:textSize="16sp" android:textColor="#FF984F" android:textStyle="bold" android:layout_marginTop="20dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/txtEstadoHistorial" android:text="Consultando información…" android:textSize="14sp" android:textColor="#AEB7C3" android:layout_marginTop="8dp" android:layout_marginBottom="18dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/listaHistorial" android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>
