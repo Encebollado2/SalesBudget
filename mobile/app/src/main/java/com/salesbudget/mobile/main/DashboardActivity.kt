@@ -152,6 +152,22 @@ class DashboardActivity : AppCompatActivity() {
 
         }
         configurarNavegacion()
+
+        findViewById<MaterialButton>(R.id.btnCompararEscenarios).setOnClickListener {
+            val empresa = empresaActual ?: return@setOnClickListener
+            if (!ocupado) {
+                startActivity(
+                    Intent(this, CompararEscenariosActivity::class.java)
+                        .putExtra(CompararEscenariosActivity.EXTRA_EMPRESA_ID, empresa.id)
+                        .putExtra(CompararEscenariosActivity.EXTRA_EMPRESA_NOMBRE, empresa.nombre)
+                        .putExtra(
+                            CompararEscenariosActivity.EXTRA_ESCENARIO_ID,
+                            escenarioActual?.id ?: -1
+                        )
+                )
+            }
+        }
+
         ejecutar {
             cargarEmpresas()
         }
@@ -335,6 +351,9 @@ class DashboardActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnSalirPerfil).isEnabled =
             !ocupado
+
+        findViewById<MaterialButton>(R.id.btnCompararEscenarios).isEnabled =
+            !ocupado && empresaActual != null
 
         mostrarHistorial()
     }
@@ -711,7 +730,7 @@ class DashboardActivity : AppCompatActivity() {
             }
 
             val boton = MaterialButton(this).apply {
-                text = "Ver resumen"
+                text = "Ver detalle"
                 setAllCaps(false)
                 setTextColor(Color.parseColor("#13171D"))
 
@@ -721,8 +740,15 @@ class DashboardActivity : AppCompatActivity() {
                 cornerRadius = dp(12)
 
                 setOnClickListener {
-                    ejecutar(mostrarErrorEnDialogo = true) {
-                        consultarCalculoGuardado(calculo.id)
+                    if (!ocupado) {
+                        startActivity(
+                            Intent(this@DashboardActivity, DetalleProyeccionActivity::class.java)
+                                .putExtra(DetalleProyeccionActivity.EXTRA_CALCULO_ID, calculo.id)
+                                .putExtra(
+                                    DetalleProyeccionActivity.EXTRA_ESCENARIO,
+                                    escenarioActual?.nombre.orEmpty()
+                                )
+                        )
                     }
                 }
             }
@@ -732,52 +758,6 @@ class DashboardActivity : AppCompatActivity() {
             tarjeta.addView(detalle)
             tarjeta.addView(boton)
             lista.addView(tarjeta)
-        }
-    }
-
-    private suspend fun consultarCalculoGuardado(calculoId: Int) {
-
-        val resumen = extraer(
-            api.obtenerResumen(autorizacion, calculoId)
-        )
-
-        val detalle = buildString {
-
-            append(
-                if (resumen.vigente) "Estado: Vigente"
-                else "Estado: Desactualizado"
-            )
-
-            append("\n\nVentas brutas:\n")
-            append(dinero(BigDecimal(resumen.totalVentasBrutas), resumen.moneda))
-
-            append("\n\nProyección: ")
-            append(unidades(resumen.totalUnidades))
-            append(" ${resumen.unidadMedida}")
-
-            if (resumen.periodos.isNotEmpty()) {
-                append("\n\nVentas por período:")
-                resumen.periodos.forEach { periodo ->
-                    append("\n${fecha(periodo.periodoInicio)}: ")
-                    append(dinero(BigDecimal(periodo.ventasBrutas), resumen.moneda))
-                }
-            }
-
-            if (resumen.lineas.isNotEmpty()) {
-                append("\n\nVentas por línea:")
-                resumen.lineas.forEach { linea ->
-                    append("\n${linea.nombre}: ")
-                    append(dinero(BigDecimal(linea.ventasBrutas), resumen.moneda))
-                }
-            }
-        }
-
-        if (!isFinishing && !isDestroyed) {
-            AlertDialog.Builder(this)
-                .setTitle("Cálculo #$calculoId")
-                .setMessage(detalle)
-                .setPositiveButton("Cerrar", null)
-                .show()
         }
     }
 

@@ -29,6 +29,12 @@
             android:name=".main.DashboardActivity"
             android:exported="false" />
 
+        <activity
+            android:name="com.salesbudget.mobile.main.DetalleProyeccionActivity"
+            android:exported="false" />
+        <activity
+            android:name="com.salesbudget.mobile.main.CompararEscenariosActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
