@@ -193,10 +193,100 @@ class DetalleProyeccionActivity : AppCompatActivity() {
 
         mostrarPeriodos()
         mostrarParticipacion(lineas)
+        mostrarAnalisis(resumen.vigente, lineas)
 
         estado.visibility = View.GONE
         contenido.visibility = View.VISIBLE
     }
+
+    private fun mostrarAnalisis(vigente: Boolean, lineas: List<Linea>) {
+        val resultado = AnalisisProyeccion.calcular(
+            puntos.map { AnalisisProyeccion.Periodo(it.fecha, it.ventas) },
+            lineas.map { AnalisisProyeccion.Linea(it.nombre, it.ventas) }
+        )
+
+        val tendencia = findViewById<TextView>(R.id.analisisTendencia)
+        tendencia.text = when (resultado.tendencia) {
+            AnalisisProyeccion.Tendencia.CRECIMIENTO -> "Crecimiento proyectado"
+            AnalisisProyeccion.Tendencia.DESCENSO -> "Descenso proyectado"
+            AnalisisProyeccion.Tendencia.SIN_CAMBIO -> "Sin cambio entre extremos"
+            AnalisisProyeccion.Tendencia.NO_DISPONIBLE -> "Variación no disponible"
+        }
+        tendencia.setTextColor(when (resultado.tendencia) {
+            AnalisisProyeccion.Tendencia.CRECIMIENTO -> verde
+            AnalisisProyeccion.Tendencia.DESCENSO -> naranja
+            else -> gris
+        })
+
+        val primero = resultado.primero
+        val ultimo = resultado.ultimo
+        val diferencia = resultado.diferencia
+        val variacion = resultado.variacion
+
+        poner(
+            R.id.analisisVariacion,
+            if (variacion != null) signo(variacion) + formato("#,##0.00").format(variacion) + "%"
+            else "—"
+        )
+        poner(
+            R.id.analisisRango,
+            when {
+                !resultado.periodosValidos -> "No hay una secuencia válida de importes no negativos y fechas únicas."
+                diferencia == null -> "Se necesitan al menos dos períodos para calcular la variación."
+                primero != null && ultimo != null -> {
+                    val notaBase = if (variacion == null) " Base inicial cero: no se calcula el porcentaje." else ""
+                    "${fechaCompleta(primero.fecha)} → ${fechaCompleta(ultimo.fecha)} · " +
+                        signo(diferencia) + dinero(diferencia) + "." + notaBase
+                }
+                else -> "Sin datos comparables."
+            }
+        )
+        poner(R.id.analisisPromedio, resultado.promedio?.let { dinero(it) } ?: "—")
+        poner(R.id.analisisMaximo, resumenExtremos(resultado.maximos))
+        poner(R.id.analisisMinimo, resumenExtremos(resultado.minimos))
+
+        val cuota = resultado.cuotaLider
+        poner(
+            R.id.analisisLinea,
+            if (cuota != null && resultado.lideres.isNotEmpty()) {
+                resultado.lideres.joinToString(", ") { it.nombre } +
+                    " · " + formato("#,##0.00").format(cuota) + "%" +
+                    if (resultado.lideres.size > 1) " cada una" else ""
+            } else "No hay una distribución positiva para analizar."
+        )
+        poner(
+            R.id.analisisConcentracion,
+            when (resultado.concentracionMayoritaria) {
+                true -> "Una línea concentra más del 50% de las ventas brutas proyectadas. Revisa sus supuestos de participación."
+                false -> "Ninguna línea supera el 50% de las ventas brutas proyectadas."
+                null -> "Concentración no disponible."
+            }
+        )
+
+        val nota = when {
+            !vigente -> "Este cálculo es histórico. Actualiza el presupuesto antes de usar sus resultados."
+            !resultado.periodosValidos -> "Revisa los datos del cálculo antes de interpretar los indicadores."
+            resultado.tendencia == AnalisisProyeccion.Tendencia.DESCENSO ->
+                "Revisa los supuestos de ventas de los últimos períodos y contrástalos con los datos históricos."
+            resultado.maximos.size == 1 && puntos.size >= 2 ->
+                "Revisa la capacidad y disponibilidad previstas para el período de mayor venta."
+            else -> "Compara los supuestos de este escenario con los datos históricos y otros escenarios."
+        }
+        poner(R.id.analisisRecomendacion, nota)
+    }
+
+    private fun resumenExtremos(periodos: List<AnalisisProyeccion.Periodo>): String {
+        if (periodos.isEmpty()) return "—"
+        val primero = periodos.first()
+        val fechas = if (periodos.size <= 3) {
+            periodos.joinToString(", ") { fechaCompleta(it.fecha) }
+        } else {
+            "${periodos.size} períodos con el mismo importe"
+        }
+        return dinero(primero.ventas) + "\n" + fechas
+    }
+
+    private fun signo(valor: BigDecimal): String = if (valor.signum() > 0) "+" else ""
 
     private fun mostrarPeriodos() {
         val lista = findViewById<LinearLayout>(R.id.detalleListaPeriodos)
