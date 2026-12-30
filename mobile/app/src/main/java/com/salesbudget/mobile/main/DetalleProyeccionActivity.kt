@@ -94,6 +94,7 @@ class DetalleProyeccionActivity : AppCompatActivity() {
             mostrarError("No se recibió un cálculo válido.", false)
             return
         }
+        ReportesProyeccion.configurar(this, calculoId)
         cargar()
     }
 

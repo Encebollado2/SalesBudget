@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sbPdfRoot"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/sb_screen_background">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:padding="12dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/sbPdfVolver"
+            style="@style/Widget.SalesBudget.Button.Text" android:layout_width="wrap_content"
+            android:layout_height="48dp" android:text="‹ Atrás"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical">
+            <TextView android:id="@+id/sbPdfTitulo" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textSize="19sp"
+                android:textStyle="bold" android:textColor="@color/sb_text"/>
+            <TextView android:id="@+id/sbPdfCalculo" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/sb_muted"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <ProgressBar android:id="@+id/sbPdfProgreso" android:layout_width="28dp"
+        android:layout_height="28dp" android:layout_marginTop="12dp" android:layout_marginBottom="8dp"
+        android:layout_gravity="center" android:indeterminateTint="@color/sb_accent"
+        android:visibility="gone"/>
+    <TextView android:id="@+id/sbPdfEstado" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginStart="20dp" android:layout_marginEnd="20dp"
+        android:layout_marginBottom="12dp" android:gravity="center" android:textSize="14sp"
+        android:textColor="@color/sb_muted" android:accessibilityLiveRegion="polite"
+        android:visibility="gone"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/sbPdfReintentar"
+        style="@style/Widget.SalesBudget.Button.Outline" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginStart="24dp" android:layout_marginEnd="24dp"
+        android:text="Reintentar" android:visibility="gone"/>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:paddingTop="4dp" android:paddingBottom="12dp" android:fillViewport="false"
+        android:scrollbars="none">
+        <ImageView android:id="@+id/sbPdfImagen" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:adjustViewBounds="true"
+            android:scaleType="fitCenter" android:visibility="gone"/>
+    </ScrollView>
+
+    <LinearLayout android:id="@+id/sbPdfAcciones" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp"
+        android:background="@color/sb_surface" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/sbPdfAnterior"
+                style="@style/Widget.SalesBudget.Button.Text" android:layout_width="0dp"
+                android:layout_height="48dp" android:layout_weight="1" android:text="‹ Anterior"/>
+            <TextView android:id="@+id/sbPdfPagina" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textSize="15sp"
+                android:textColor="@color/sb_text" android:accessibilityLiveRegion="polite"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/sbPdfSiguiente"
+                style="@style/Widget.SalesBudget.Button.Text" android:layout_width="0dp"
+                android:layout_height="48dp" android:layout_weight="1" android:text="Siguiente ›"/>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/sbPdfGuardar"
+            style="@style/Widget.SalesBudget.Button.Primary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Guardar PDF"/>
+    </LinearLayout>
+</LinearLayout>

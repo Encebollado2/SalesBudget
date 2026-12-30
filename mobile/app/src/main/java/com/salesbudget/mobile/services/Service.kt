@@ -10,6 +10,16 @@ import retrofit2.http.*
 
 interface RetrofitService {
 
+    // REPORTES PDF (contrato del Sprint 3)
+    @Streaming
+    @GET("calculos/{calculoId}/reportes/{tipo}/")
+    suspend fun obtenerReportePdf(
+        @Header("Authorization") token: String,
+        @Path("calculoId") calculoId: Int,
+        @Path("tipo") tipo: String
+    ): Response<okhttp3.ResponseBody>
+
+
     // AUTENTICACION
 
     @POST("auth/login/")

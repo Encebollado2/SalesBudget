@@ -34,6 +34,9 @@
         <activity
             android:name="com.salesbudget.mobile.main.CompararEscenariosActivity"
             android:exported="false" />
+        <activity
+            android:name=".main.ReportePdfActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
