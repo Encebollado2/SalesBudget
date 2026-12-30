@@ -1,19 +1,218 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/mainRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/sb_screen_background" android:fillViewport="true" android:padding="26dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_vertical">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-            <ImageView android:layout_width="54dp" android:layout_height="54dp" android:src="@drawable/ic_salesbudget" android:contentDescription="@string/app_name" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="@string/app_name" android:textColor="@color/sb_text" android:textSize="31sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mainRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/sb_screen_background"
+    android:fillViewport="true"
+    android:scrollbars="none"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="30dp"
+    android:paddingBottom="30dp">
+
+    <LinearLayout
+        android:id="@+id/loginContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:descendantFocusability="beforeDescendants">
+
+        <requestFocus />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:src="@drawable/ic_salesbudget"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:text="@string/app_name"
+                android:textColor="@color/sb_text"
+                android:textSize="28sp"
+                android:fontFamily="sans-serif-medium"
+                android:textStyle="bold" />
         </LinearLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="36dp" android:text="@string/login_titulo" android:textColor="@color/sb_text" android:textSize="31sp" android:fontFamily="sans-serif-medium" android:textStyle="bold" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/login_subtitulo" android:textColor="@color/sb_muted" android:textSize="16sp" />
-        <com.google.android.material.textfield.TextInputLayout android:id="@+id/layoutUsuario" style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="32dp" android:hint="@string/usuario" android:textColorHint="@color/sb_muted" app:hintTextColor="@color/sb_button_outline_text" app:boxBackgroundColor="@color/sb_surface" app:boxStrokeColor="@color/sb_field_stroke" app:boxCornerRadiusTopStart="14dp" app:boxCornerRadiusTopEnd="14dp" app:boxCornerRadiusBottomStart="14dp" app:boxCornerRadiusBottomEnd="14dp" app:boxBackgroundMode="outline" app:endIconTint="@color/sb_muted" app:startIconTint="@color/sb_muted">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/txtUsuario" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textNoSuggestions" android:singleLine="true" android:autofillHints="username" android:textColor="@color/sb_text" android:textColorHint="@color/sb_muted" android:textSize="16sp" android:minHeight="56dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            app:cardBackgroundColor="@color/sb_surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/sb_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="138dp"
+                    android:src="@drawable/sb_login_chart"
+                    android:scaleType="fitXY"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/sb_login_hero_title"
+                    android:textColor="@color/sb_text"
+                    android:textSize="21sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:text="@string/login_subtitulo"
+                    android:textColor="@color/sb_muted"
+                    android:textSize="15sp"
+                    android:lineSpacingExtra="3dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="34dp"
+            android:text="@string/login_titulo"
+            android:textColor="@color/sb_text"
+            android:textSize="32sp"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutUsuario"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:hint="@string/usuario"
+            android:textColorHint="@color/sb_muted"
+            app:hintTextColor="@color/sb_button_outline_text"
+            app:boxBackgroundColor="@color/sb_surface"
+            app:boxStrokeColor="@color/sb_field_stroke"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            app:boxBackgroundMode="outline"
+            app:startIconDrawable="@drawable/sb_login_user"
+            app:startIconTint="@color/sb_muted">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/txtUsuario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textNoSuggestions"
+                android:singleLine="true"
+                android:imeOptions="actionNext"
+                android:nextFocusForward="@id/txtContrasena"
+                android:autofillHints="username"
+                android:textColor="@color/sb_text"
+                android:textColorHint="@color/sb_muted"
+                android:textSize="16sp"
+                android:minHeight="64dp" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout android:id="@+id/layoutContrasena" style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:hint="@string/contrasena" android:textColorHint="@color/sb_muted" app:hintTextColor="@color/sb_button_outline_text" app:boxBackgroundColor="@color/sb_surface" app:boxStrokeColor="@color/sb_field_stroke" app:endIconMode="password_toggle" app:endIconTint="@color/sb_muted" app:boxCornerRadiusTopStart="14dp" app:boxCornerRadiusTopEnd="14dp" app:boxCornerRadiusBottomStart="14dp" app:boxCornerRadiusBottomEnd="14dp" app:boxBackgroundMode="outline" app:startIconTint="@color/sb_muted">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/txtContrasena" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" android:autofillHints="password" android:textColor="@color/sb_text" android:textColorHint="@color/sb_muted" android:textSize="16sp" android:minHeight="56dp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutContrasena"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:hint="@string/contrasena"
+            android:textColorHint="@color/sb_muted"
+            app:hintTextColor="@color/sb_button_outline_text"
+            app:boxBackgroundColor="@color/sb_surface"
+            app:boxStrokeColor="@color/sb_field_stroke"
+            app:endIconMode="password_toggle"
+            app:endIconTint="@color/sb_muted"
+            app:startIconDrawable="@drawable/sb_login_lock"
+            app:startIconTint="@color/sb_muted"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            app:boxBackgroundMode="outline">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/txtContrasena"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textPassword"
+                android:singleLine="true"
+                android:imeOptions="actionDone"
+                android:saveEnabled="false"
+                android:autofillHints="password"
+                android:textColor="@color/sb_text"
+                android:textColorHint="@color/sb_muted"
+                android:textSize="16sp"
+                android:minHeight="64dp" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnLogin" android:layout_width="match_parent" android:layout_height="58dp" android:layout_marginTop="28dp" android:text="@string/iniciar_sesion" android:textSize="16sp" android:enabled="false" style="@style/Widget.SalesBudget.Button.Primary" android:minHeight="56dp" />
-        <ProgressBar android:id="@+id/progressLogin" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center" android:layout_marginTop="20dp" android:indeterminateTint="#FF984F" android:visibility="gone" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogin"
+                style="@style/Widget.SalesBudget.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="66dp"
+                android:paddingStart="48dp"
+                android:paddingEnd="48dp"
+                android:text="@string/iniciar_sesion"
+                android:textColor="@color/sb_on_accent"
+                android:textSize="16sp"
+                android:enabled="false"
+                app:backgroundTint="@color/sb_accent"
+                app:icon="@drawable/sb_login_arrow"
+                app:iconGravity="textEnd"
+                app:iconPadding="10dp"
+                app:iconTint="@color/sb_on_accent" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/progressLogin"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="23dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                app:indicatorSize="22dp"
+                app:indicatorInset="0dp"
+                app:indicatorColor="@color/sb_on_accent"
+                app:trackColor="#3320160E"
+                app:trackThickness="3dp" />
+        </FrameLayout>
     </LinearLayout>
 </ScrollView>

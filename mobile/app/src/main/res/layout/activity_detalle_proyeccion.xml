@@ -4,7 +4,7 @@
         <com.google.android.material.button.MaterialButton android:id="@+id/detalleVolver" style="@style/Widget.SalesBudget.Button.Text" android:layout_width="wrap_content" android:layout_height="48dp" android:text="‹ Atrás" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:text="Detalle de proyección" android:textColor="@color/sb_text" android:textSize="19sp" android:textStyle="bold" />
     </LinearLayout>
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:fillViewport="true" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="20dp">
+    <ScrollView android:scrollbars="none" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:fillViewport="true" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="20dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
             <TextView android:id="@+id/detalleEscenario" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:textColor="@color/sb_muted" android:textSize="15sp" />
             <ProgressBar android:id="@+id/detalleProgreso" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:layout_marginTop="24dp" android:indeterminateTint="@color/sb_accent" android:visibility="gone" />

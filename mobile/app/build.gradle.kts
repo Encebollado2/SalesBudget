@@ -51,4 +51,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation(libs.glide)
+
+    implementation("androidx.core:core-splashscreen:1.0.1")
 }

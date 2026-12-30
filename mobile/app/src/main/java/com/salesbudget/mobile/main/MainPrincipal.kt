@@ -3,9 +3,9 @@ package com.salesbudget.mobile.main
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.ProgressBar
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,18 +18,47 @@ import com.salesbudget.mobile.R
 import com.salesbudget.mobile.data.LoginRequest
 import com.salesbudget.mobile.services.RetrofitInstance
 import com.salesbudget.mobile.services.Sesion
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.io.IOException
 import android.content.Intent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
 class MainPrincipal : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        val splashScreen = installSplashScreen()
+
         super.onCreate(savedInstanceState)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.mainprincipal)
 
         configurarInsets()
+
+        val contenidoLogin = findViewById<View>(R.id.loginContent)
+
+        splashScreen.setOnExitAnimationListener { splash ->
+
+            if (savedInstanceState == null) {
+                contenidoLogin.alpha = 0.55f
+                contenidoLogin.translationY = 16f * resources.displayMetrics.density
+                contenidoLogin.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(380L)
+                    .start()
+            }
+
+            splash.view.animate()
+                .scaleX(1.08f)
+                .scaleY(1.08f)
+                .alpha(0f)
+                .setDuration(320L)
+                .withEndAction { splash.remove() }
+                .start()
+        }
 
         val txtUsuario =
             findViewById<TextInputEditText>(R.id.txtUsuario)
@@ -52,6 +81,16 @@ class MainPrincipal : AppCompatActivity() {
         txtContrasena.isSaveEnabled = false
 
         btnLogin.isEnabled = true
+        val iconoLogin = btnLogin.icon
+
+        txtContrasena.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE && btnLogin.isEnabled) {
+                btnLogin.performClick()
+                true
+            } else {
+                false
+            }
+        }
 
         btnLogin.setOnClickListener {
 
@@ -74,7 +113,14 @@ class MainPrincipal : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            WindowCompat.getInsetsController(window, btnLogin)
+                .hide(WindowInsetsCompat.Type.ime())
+
             btnLogin.isEnabled = false
+            btnLogin.icon = null
+            btnLogin.setText(R.string.sb_login_loading)
+            layoutUsuario.isEnabled = false
+            layoutContrasena.isEnabled = false
             progressLogin.visibility = View.VISIBLE
 
             Sesion.limpiar()
@@ -132,6 +178,10 @@ class MainPrincipal : AppCompatActivity() {
                         mostrarError(mensaje)
                     }
 
+                } catch (e: CancellationException) {
+
+                    throw e
+
                 } catch (e: IOException) {
 
                     mostrarError(
@@ -151,14 +201,21 @@ class MainPrincipal : AppCompatActivity() {
 
                 } finally {
 
-                    btnLogin.isEnabled = true
-                    progressLogin.visibility = View.GONE
+                    if (!isFinishing && !isDestroyed) {
+                        btnLogin.setText(R.string.iniciar_sesion)
+                        btnLogin.icon = iconoLogin
+                        layoutUsuario.isEnabled = true
+                        layoutContrasena.isEnabled = true
+                        btnLogin.isEnabled = true
+                        progressLogin.visibility = View.GONE
+                    }
                 }
             }
         }
     }
 
     private fun mostrarError(mensaje: String) {
+        if (isFinishing || isDestroyed) return
 
         MaterialAlertDialogBuilder(this)
             .setTitle("SalesBudget")
@@ -180,7 +237,8 @@ class MainPrincipal : AppCompatActivity() {
 
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
-                        WindowInsetsCompat.Type.displayCutout()
+                        WindowInsetsCompat.Type.displayCutout() or
+                        WindowInsetsCompat.Type.ime()
             )
 
             view.setPadding(
@@ -192,5 +250,7 @@ class MainPrincipal : AppCompatActivity() {
 
             insets
         }
+
+        ViewCompat.requestApplyInsets(root)
     }
 }

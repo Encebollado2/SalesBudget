@@ -4,7 +4,7 @@
         <com.google.android.material.button.MaterialButton android:layout_width="wrap_content" android:layout_height="48dp" android:id="@+id/compararVolver" android:text="‹ Atrás" style="@style/Widget.SalesBudget.Button.Text" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="Comparar escenarios" android:textSize="20sp" android:textColor="@color/sb_text" android:textStyle="bold" android:layout_weight="1" android:layout_marginStart="8dp" />
     </LinearLayout>
-    <ScrollView android:id="@+id/compararScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="20dp" android:clipToPadding="false">
+    <ScrollView android:scrollbars="none" android:id="@+id/compararScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="20dp" android:clipToPadding="false">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/compararEmpresa" android:text="" android:textSize="15sp" android:textColor="@color/sb_muted" android:layout_marginBottom="15dp" />
             <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/sb_surface" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/sb_border">

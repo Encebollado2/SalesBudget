@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Fondo naranja -->
+    <path
+        android:fillColor="#FFA257"
+        android:pathData="M39,29 H69 Q79,29 79,39
+            V69 Q79,79 69,79 H39
+            Q29,79 29,69 V39
+            Q29,29 39,29 Z" />
+
+    <!-- Primera barra -->
+    <path
+        android:fillColor="#20160E"
+        android:pathData="M39,58 H46 V68 H39 Z" />
+
+    <!-- Segunda barra -->
+    <path
+        android:fillColor="#20160E"
+        android:pathData="M50,50 H57 V68 H50 Z" />
+
+    <!-- Tercera barra -->
+    <path
+        android:fillColor="#20160E"
+        android:pathData="M61,41 H68 V68 H61 Z" />
+
+</vector>

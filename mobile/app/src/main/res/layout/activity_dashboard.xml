@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/dashboardRoot" android:background="@drawable/sb_screen_background" android:orientation="vertical">
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/scrollInicio" android:background="@android:color/transparent" android:visibility="visible" android:fillViewport="true" android:clipToPadding="false" android:padding="20dp">
+        <ScrollView android:scrollbars="none" android:layout_width="match_parent" android:layout_height="match_parent" android:id="@+id/scrollInicio" android:background="@android:color/transparent" android:visibility="visible" android:fillViewport="true" android:clipToPadding="false" android:padding="20dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                     <ImageView android:layout_width="46dp" android:layout_height="46dp" android:src="@drawable/ic_salesbudget" android:contentDescription="@null" />
