@@ -49,6 +49,7 @@ class DashboardActivity : AppCompatActivity() {
     private lateinit var estado: TextView
     private lateinit var progreso: ProgressBar
     private lateinit var panel: LinearLayout
+    private lateinit var skeleton: View
 
     private var empresas = emptyList<Empresa>()
     private var escenarios = emptyList<Escenario>()
@@ -88,6 +89,7 @@ class DashboardActivity : AppCompatActivity() {
         estado = findViewById(R.id.txtEstado)
         progreso = findViewById(R.id.progressDashboard)
         panel = findViewById(R.id.panelResultados)
+        skeleton = findViewById(R.id.skeletonDashboard)
 
         val roles = usuario.roles.joinToString(", ")
             .ifEmpty { "Acceso autenticado" }
@@ -145,7 +147,7 @@ class DashboardActivity : AppCompatActivity() {
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Cerrar sesión") { _, _ ->
 
-                    ejecutar(mostrarErrorEnDialogo = true) {
+                    ejecutar(mostrarErrorEnDialogo = true, mostrarSkeleton = false) {
                         cerrarSesion()
                     }
                 }
@@ -247,6 +249,7 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun ejecutar(
         mostrarErrorEnDialogo: Boolean = false,
+        mostrarSkeleton: Boolean = true,
         accion: suspend () -> Unit
     ) {
 
@@ -256,7 +259,14 @@ class DashboardActivity : AppCompatActivity() {
 
         actualizarControles()
 
-        progreso.visibility = View.VISIBLE
+        if (mostrarSkeleton) {
+            panel.visibility = View.GONE
+            progreso.visibility = View.GONE
+            skeleton.visibility = View.VISIBLE
+        } else {
+            skeleton.visibility = View.GONE
+            progreso.visibility = View.VISIBLE
+        }
 
         lifecycleScope.launch {
 
@@ -315,6 +325,7 @@ class DashboardActivity : AppCompatActivity() {
                 ocupado = false
 
                 if (!isFinishing && !isDestroyed) {
+                    skeleton.visibility = View.GONE
                     progreso.visibility = View.GONE
                     actualizarControles()
                 }
@@ -561,6 +572,7 @@ class DashboardActivity : AppCompatActivity() {
         estado.text =
             "Cálculo #${resumen.calculoId} · Vigente"
 
+        skeleton.visibility = View.GONE
         panel.visibility = View.VISIBLE
     }
 

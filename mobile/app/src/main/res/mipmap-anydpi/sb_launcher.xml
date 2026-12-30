@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFA257"
+        android:pathData="M26,4 H82 Q104,4 104,26 V82 Q104,104 82,104 H26 Q4,104 4,82 V26 Q4,4 26,4 Z" />
+    <!-- Three rising bars with softly rounded corners. -->
+    <path android:fillColor="#20160E"
+        android:pathData="M31,61 H38 Q40,61 40,63 V74 Q40,76 38,76 H31 Q29,76 29,74 V63 Q29,61 31,61 Z" />
+    <path android:fillColor="#20160E"
+        android:pathData="M50,56 H57 Q59,56 59,58 V74 Q59,76 57,76 H50 Q48,76 48,74 V58 Q48,56 50,56 Z" />
+    <path android:fillColor="#20160E"
+        android:pathData="M69,46 H76 Q78,46 78,48 V74 Q78,76 76,76 H69 Q67,76 67,74 V48 Q67,46 69,46 Z" />
+
+    <!-- Upward forecast line and arrowhead. -->
+    <path android:strokeColor="#20160E"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M30,53 L43,43 L54,48 L74,32 M65,32 H74 V41" />
+</vector>

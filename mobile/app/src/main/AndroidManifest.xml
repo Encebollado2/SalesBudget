@@ -5,8 +5,8 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@drawable/ic_salesbudget"
-        android:roundIcon="@drawable/ic_salesbudget"
+        android:icon="@mipmap/sb_launcher"
+        android:roundIcon="@mipmap/sb_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.SalesBudget.Visual">

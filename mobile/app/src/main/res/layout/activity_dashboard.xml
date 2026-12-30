@@ -22,7 +22,15 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
                 <ProgressBar android:layout_width="32dp" android:layout_height="32dp" android:id="@+id/progressDashboard" android:layout_gravity="center" android:indeterminateTint="@color/sb_accent" android:visibility="gone" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/txtEstado" android:text="Consultando empresas..." android:textSize="14sp" android:textColor="@color/sb_muted" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/txtEstado" android:text="Consultando empresas..." android:accessibilityLiveRegion="polite" android:textSize="14sp" android:textColor="@color/sb_muted" android:layout_marginTop="8dp" android:layout_marginBottom="12dp" />
+                <com.salesbudget.mobile.main.SkeletonDashboardView
+                    android:id="@+id/skeletonDashboard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no"
+                    android:clickable="false"
+                    android:focusable="false" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/panelResultados" android:visibility="gone" android:orientation="vertical">
                     <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/sb_accent" app:cardCornerRadius="22dp" app:cardElevation="0dp" app:strokeWidth="0dp">
                         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp" android:orientation="vertical" android:background="@drawable/sb_hero_background">
