@@ -1,7 +1,7 @@
 # Reportes PDF – SalesBudget (Sprint 3)
 
 Tarea S3-01: estructura, permisos y contratos REST de los dos reportes PDF.
-Responsables: Marianela (backend) y Brayan (revisión de API). Estado: **propuesta para revisar**.
+Responsables: Marianela (backend) y Brayan (revisión de API). Estado: **aprobada por Brayan (01/01/2027) e implementada** (S3-02, S3-03 y S3-04).
 
 ## 1. Idea general
 
@@ -86,7 +86,7 @@ Errores (JSON, mismo formato del Sprint 2):
 |---|---|---|
 | 401 | — (`detail` de DRF) | Sin autenticación o token inválido |
 | 403 | `PERMISO_DENEGADO` | El rol no puede descargar ese reporte (analista y ejecutivo) |
-| 404 | `NO_ENCONTRADO` | El cálculo no existe o es de una empresa no permitida |
+| 404 | — (`detail` de DRF, igual que el Sprint 2) | El cálculo no existe o es de una empresa no permitida |
 
 ```json
 {
@@ -107,8 +107,22 @@ Errores (JSON, mismo formato del Sprint 2):
 Frontend (Axel, S3-07): mostrar “Reporte ejecutivo” solo a gerente y administrador, y
 “Reporte empresarial” a los tres roles; descargar con el token o la sesión, como las demás APIs.
 
-## 7. Decisiones por confirmar
+## 7. Decisiones confirmadas (Brayan, 01/01/2027)
 
-1. ¿El administrador también descarga el reporte ejecutivo? (propuesta: sí).
-2. ¿El reporte se genera siempre desde un cálculo guardado? (propuesta: sí, nunca recalcula).
-3. ¿Se agrega el logo de SalesBudget o de la empresa? (propuesta: solo el nombre “SalesBudget” por ahora).
+1. El administrador también descarga el reporte ejecutivo (supervisión y pruebas). El analista no.
+2. Los PDF se generan solo desde cálculos guardados, sin recalcular ni modificar resultados.
+3. Por ahora se usa el nombre “SalesBudget”; el logotipo se agregará después.
+4. Los cálculos desactualizados muestran una advertencia visible en rojo al inicio del reporte.
+5. Los porcentajes con base cero no se dividen: se muestran como “No aplica”
+   (por ejemplo, el crecimiento cuando el último período histórico tiene 0 unidades).
+
+## 8. Cómo quedó implementado
+
+| Archivo | Qué hace |
+|---|---|
+| `presupuestos/services/reportes.py` | Arma los datos desde el cálculo guardado, permisos del ejecutivo, porcentajes seguros y nombres de archivo |
+| `presupuestos/services/reportes_pdf.py` | Dibuja los dos PDF con ReportLab (sin Django); letra Bitstream Vera incrustada |
+| `api/reportes_views.py`, `api/urls.py` | Los 2 endpoints, documentados en Swagger y ReDoc |
+| `presupuestos/test_reportes.py` | 9 pruebas: datos del caso, PDF válido, desactualizado, base cero, sin modificar datos, roles |
+| `api/test_reportes_api.py` | 8 pruebas: descarga por rol, 403, 404, 401, `?ver=1` y nombre del archivo |
+| `requirements.txt` | `reportlab==5.0.1` |

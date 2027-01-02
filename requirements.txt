@@ -9,3 +9,4 @@ typing_extensions==4.16.0
 tzdata==2026.6
 drf-spectacular==0.30.0
 drf-spectacular-sidecar==2026.10.1
+reportlab==5.0.1
