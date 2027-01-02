@@ -24,6 +24,11 @@ from .calculos_views import (
     CalculoResumenView,
 )
 
+from .reportes_views import (
+    ReporteEjecutivoView,
+    ReporteEmpresarialView,
+)
+
 
 app_name = "api"
 
@@ -112,6 +117,20 @@ urlpatterns = [
         "calculos/<int:calculo_id>/resumen/",
         CalculoResumenView.as_view(),
         name="calculos-resumen"
+    ),
+
+    # REPORTES PDF (SPRINT 3)
+
+    path(
+        "calculos/<int:calculo_id>/reportes/ejecutivo/",
+        ReporteEjecutivoView.as_view(),
+        name="reporte-ejecutivo"
+    ),
+
+    path(
+        "calculos/<int:calculo_id>/reportes/empresarial/",
+        ReporteEmpresarialView.as_view(),
+        name="reporte-empresarial"
     ),
 
 ]
