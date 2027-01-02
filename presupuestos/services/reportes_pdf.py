@@ -5,6 +5,7 @@ arma `reportes.datos_reporte(calculo)` y devuelve los bytes del PDF.
 Así se puede probar sin servidor y la API solo entrega el archivo.
 """
 from datetime import date
+from pathlib import Path
 from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 from xml.sax.saxutils import escape
@@ -36,6 +37,8 @@ if "Vera" not in pdfmetrics.getRegisteredFontNames():
     pdfmetrics.registerFont(TTFont("VeraIt", "VeraIt.ttf"))
     pdfmetrics.registerFont(TTFont("VeraBI", "VeraBI.ttf"))
     registerFontFamily("Vera", normal="Vera", bold="VeraBd", italic="VeraIt", boldItalic="VeraBI")
+    # Vera no tiene la letra Σ: se usa una copia mínima de DejaVu Sans que solo trae ese símbolo.
+    pdfmetrics.registerFont(TTFont("Sigma", str(Path(__file__).resolve().parent.parent / "fonts" / "DejaVuSans-Sigma.ttf")))
 
 # --- Colores y estilos (los de la interfaz de SalesBudget) -----------------
 
@@ -71,7 +74,7 @@ AVISO_DESACTUALIZADO = (
 )
 
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
-SIGMA = '<font face="Symbol">S</font>'
+SIGMA = '<font face="Sigma">Σ</font>'
 
 
 # --- Formatos (estilo Ecuador: 1.240,50) -----------------------------------

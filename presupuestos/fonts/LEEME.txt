@@ -1,0 +1,3 @@
+DejaVuSans-Sigma.ttf es una copia reducida de DejaVu Sans (solo el símbolo Σ),
+usada por los reportes PDF. DejaVu Sans es de uso libre y se puede redistribuir:
+https://dejavu-fonts.github.io/License.html
